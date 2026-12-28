@@ -273,9 +273,154 @@ body.exam-mode .site-header {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+}
+
+.cloud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 1120px;
+  margin: 6px auto 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  justify-content: space-between;
+}
+
+.sync-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.sync-pill .sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
   flex-shrink: 0;
+}
+
+.sync-pill.synced {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+.sync-pill.synced .sync-dot {
+  background: var(--ok);
+}
+
+.sync-pill.syncing {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: rgba(11, 93, 107, 0.25);
+}
+
+.sync-pill.syncing .sync-dot {
+  background: var(--brand);
+  animation: syncPulse 1s ease-in-out infinite;
+}
+
+.sync-pill.offline {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.sync-pill.offline .sync-dot {
+  background: var(--warn);
+}
+
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  max-width: 190px;
+}
+
+.user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-google {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid var(--border-strong);
+  font-size: 0.8rem;
+  padding: 5px 11px;
+  min-block-size: 32px;
+}
+
+.btn-google:hover {
+  background: var(--surface-subtle);
+  border-color: #94a3b8;
+}
+
+.btn-xs {
+  font-size: 0.76rem;
+  padding: 4px 9px;
+  min-block-size: 30px;
+}
+
+@media (max-width: 600px) {
+  .btn-google, .btn-xs {
+    min-block-size: 36px;
+  }
 }
 
 /* ---------- Buttons ---------- */
@@ -1907,6 +2052,31 @@ dialog::backdrop {
         </button>
       </div>
     </div>
+    <div class="cloud-bar" aria-label="Cloud account and sync controls">
+      <div class="sync-group">
+        <span id="cloud-sync-pill" class="sync-pill offline" role="status" aria-live="polite" title="Offline — local IndexedDB active">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="cloud-sync-text">Offline</span>
+        </span>
+        <button type="button" id="btn-sync-now" class="btn btn-soft btn-xs" hidden>Sync Now</button>
+      </div>
+      <div class="sync-group">
+        <button type="button" id="btn-google-signin" class="btn btn-google">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.27a12 12 0 0 0 0 10.8l4.01-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.6l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/>
+          </svg>
+          Sign in with Google
+        </button>
+        <div id="cloud-user-badge" class="user-badge" hidden>
+          <span id="cloud-user-avatar" class="user-avatar" aria-hidden="true">S</span>
+          <span id="cloud-user-name" class="user-name">Student</span>
+        </div>
+        <button type="button" id="btn-google-signout" class="btn btn-ghost btn-xs" hidden>Sign out</button>
+      </div>
+    </div>
   </header>
 
   <main id="main-content" class="portal-main">
@@ -2292,6 +2462,9 @@ dialog::backdrop {
   <input id="quick-restore-input" type="file" accept=".json,application/json" class="visually-hidden">
 
   <!-- Classic scripts so file:// previews never hit ES-module CORS blocks -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
 window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Mock Test — PCB Mix", "subtitle": "Physics, Chemistry & Biology (NCERT High-Yield)", "durationMinutes": 15, "marksCorrect": 4, "marksWrong": -1, "version": "1.0.0", "isBuiltIn": true, "questions": [{"id": "M01", "subject": "Physics", "chapter": "Current Electricity", "difficulty": "Easy", "question_en": "In the circuit shown below, a 6 Ω resistor and a 3 Ω resistor are connected in parallel, and this combination is in series with a 2 Ω resistor across a 12 V ideal battery. What is the total current (I) drawn from the battery?", "question_hi": "नीचे दिए गए परिपथ में, 6 Ω और 3 Ω के प्रतिरोधक समानांतर क्रम में जुड़े हैं, तथा यह संयोजन 12 V आदर्श बैटरी के साथ 2 Ω के प्रतिरोधक के श्रेणीक्रम में है। बैटरी से ली गई कुल धारा (I) कितनी होगी?", "options_en": ["2 A", "3 A", "4 A", "6 A"], "options_hi": ["2 A", "3 A", "4 A", "6 A"], "correctIndex": 1, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMjIwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjIyMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gT3V0ZXIgbG9vcCAtLT4KICA8cG9seWxpbmUgcG9pbnRzPSI2MCwxNzUgNjAsNzUgMTMwLDc1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPCEtLSBQYXJhbGxlbCBzcGxpdCAtLT4KICA8bGluZSB4MT0iMTMwIiB5MT0iNzUiIHgyPSIxNTUiIHkyPSI3NSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxwb2x5bGluZSBwb2ludHM9IjE1NSw3NSAxNTUsNDAgMTkwLDQwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPHBvbHlsaW5lIHBvaW50cz0iMTU1LDc1IDE1NSwxMTAgMTkwLDExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDwhLS0gVG9wIHJlc2lzdG9yIDYgT2htIC0tPgogIDxyZWN0IHg9IjE5MCIgeT0iMjgiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNlNmYzZjUiIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMjI4IiB5PSI0NSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBiNWQ2YiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NiDOqTwvdGV4dD4KICA8IS0tIEJvdHRvbSByZXNpc3RvciAzIE9obSAtLT4KICA8cmVjdCB4PSIxOTAiIHk9Ijk4IiB3aWR0aD0iNzYiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjZTZmM2Y1IiBzdHJva2U9IiMwYjVkNmIiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjIyOCIgeT0iMTE1IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGI1ZDZiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4zIM6pPC90ZXh0PgogIDwhLS0gUGFyYWxsZWwgam9pbiAtLT4KICA8cG9seWxpbmUgcG9pbnRzPSIyNjYsNDAgMjk1LDQwIDI5NSw3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxwb2x5bGluZSBwb2ludHM9IjI2NiwxMTAgMjk1LDExMCAyOTUsNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8IS0tIFNlcmllcyByZXNpc3RvciAyIE9obSAtLT4KICA8bGluZSB4MT0iMjk1IiB5MT0iNzUiIHgyPSIzMjIiIHkyPSI3NSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxyZWN0IHg9IjMyMiIgeT0iNjMiIHdpZHRoPSI2NiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNmZWYzYzciIHN0cm9rZT0iI2I0NTMwOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMzU1IiB5PSI4MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzkyNDAwZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MiDOqTwvdGV4dD4KICA8IS0tIFJldHVybiB0byBiYXR0ZXJ5IC0tPgogIDxwb2x5bGluZSBwb2ludHM9IjM4OCw3NSA0MTUsNzUgNDE1LDE3NSAyNjAsMTc1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPGxpbmUgeDE9IjIzOCIgeTE9IjE3NSIgeDI9IjYwIiB5Mj0iMTc1IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPCEtLSBCYXR0ZXJ5IHN5bWJvbCAtLT4KICA8bGluZSB4MT0iMjU4IiB5MT0iMTU2IiB4Mj0iMjU4IiB5Mj0iMTk0IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxsaW5lIHgxPSIyNDIiIHkxPSIxNjUiIHgyPSIyNDIiIHkyPSIxODUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSI0LjUiLz4KICA8dGV4dCB4PSIyNzEiIHk9IjE2MCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+KzwvdGV4dD4KICA8dGV4dCB4PSIyMjciIHk9IjE2MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+4oiSPC90ZXh0PgogIDx0ZXh0IHg9IjI1MCIgeT0iMjA5IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMiBWIChyID0gMCDOqSk8L3RleHQ+CiAgPCEtLSBDdXJyZW50IGFycm93IC0tPgogIDxwb2x5Z29uIHBvaW50cz0iMTA0LDc1IDk0LDY5IDk0LDgxIiBmaWxsPSIjYjkxYzFjIi8+CiAgPHRleHQgeD0iOTciIHk9IjYyIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYjkxYzFjIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5JID0gPzwvdGV4dD4KICA8dGV4dCB4PSIyMjgiIHk9IjE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjNDc1NTY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QYXJhbGxlbCBDb21iaW5hdGlvbjwvdGV4dD4KPC9zdmc+", "diagramAlt": "Circuit diagram with 6 ohm and 3 ohm resistors in parallel, connected in series with 2 ohm resistor and a 12 V battery", "solution_en": "Parallel equivalent resistance: R_p = (6 × 3) / (6 + 3) = 18 / 9 = 2 Ω. Total resistance: R_eq = R_p + 2 Ω = 2 + 2 = 4 Ω. By Ohm's law, I = V / R_eq = 12 V / 4 Ω = 3 A.", "solution_hi": "समानांतर तुल्य प्रतिरोध: R_p = (6 × 3) / (6 + 3) = 18 / 9 = 2 Ω। कुल प्रतिरोध: R_eq = 2 + 2 = 4 Ω। ओम के नियम से, I = V / R_eq = 12 / 4 = 3 A।", "ncertRef": "Class 12 Physics, Ch. 3 — Combination of Resistors & Ohm's Law"}, {"id": "M02", "subject": "Physics", "chapter": "Thermodynamics", "difficulty": "Medium", "question_en": "An ideal gas undergoes the clockwise cyclic process ABCDA shown in the P–V diagram. What is the net work done by the gas in one complete cycle?", "question_hi": "एक आदर्श गैस P–V आरेख में दर्शाए गए दक्षिणावर्त चक्रीय प्रक्रम ABCDA से गुजरती है। एक पूर्ण चक्र में गैस द्वारा किया गया कुल कार्य कितना होगा?", "options_en": ["+300 J", "-600 J", "+600 J", "+1200 J"], "options_hi": ["+300 J", "-600 J", "+600 J", "+1200 J"], "correctIndex": 2, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMjUwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjI1MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyNTAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gQXhlcyAtLT4KICA8bGluZSB4MT0iODAiIHkxPSIyMDUiIHgyPSI0MTUiIHkyPSIyMDUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8cG9seWdvbiBwb2ludHM9IjQxOCwyMDUgNDA4LDIwMCA0MDgsMjEwIiBmaWxsPSIjMGYxNzJhIi8+CiAgPGxpbmUgeDE9IjgwIiB5MT0iMjA1IiB4Mj0iODAiIHkyPSIyOCIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuMiIvPgogIDxwb2x5Z29uIHBvaW50cz0iODAsMjUgNzUsMzUgODUsMzUiIGZpbGw9IiMwZjE3MmEiLz4KICA8dGV4dCB4PSI2OCIgeT0iMzQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJlbmQiPlA8L3RleHQ+CiAgPHRleHQgeD0iNjgiIHk9IjQ5IiBmb250LXNpemU9IjExIiBmaWxsPSIjNDc1NTY5IiB0ZXh0LWFuY2hvcj0iZW5kIj4oa1BhKTwvdGV4dD4KICA8dGV4dCB4PSI0MTIiIHk9IjIyOCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSIgdGV4dC1hbmNob3I9ImVuZCI+ViAoTGl0cmVzKTwvdGV4dD4KICA8IS0tIEdyaWQgZGFzaGVkIGd1aWRlcyAtLT4KICA8bGluZSB4MT0iODAiIHkxPSI3MCIgeDI9IjE3MCIgeTI9IjcwIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8bGluZSB4MT0iODAiIHkxPSIxNTAiIHgyPSIxNzAiIHkyPSIxNTAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxsaW5lIHgxPSIxNzAiIHkxPSIxNTAiIHgyPSIxNzAiIHkyPSIyMDUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxsaW5lIHgxPSIzNDAiIHkxPSIxNTAiIHgyPSIzNDAiIHkyPSIyMDUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDwhLS0gQ3ljbGUgcmVjdGFuZ2xlIC0tPgogIDxyZWN0IHg9IjE3MCIgeT0iNzAiIHdpZHRoPSIxNzAiIGhlaWdodD0iODAiIGZpbGw9IiNlNmYzZjUiIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8IS0tIEFycm93cyBjbG9ja3dpc2UgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIyNjIsNzAgMjUwLDY0IDI1MCw3NiIgZmlsbD0iIzBiNWQ2YiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMzQwLDExNyAzMzQsMTA1IDM0NiwxMDUiIGZpbGw9IiMwYjVkNmIiLz4KICA8cG9seWdvbiBwb2ludHM9IjI0OCwxNTAgMjYwLDE0NCAyNjAsMTU2IiBmaWxsPSIjMGI1ZDZiIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIxNzAsMTAzIDE2NCwxMTUgMTc2LDExNSIgZmlsbD0iIzBiNWQ2YiIvPgogIDwhLS0gTGFiZWxzIC0tPgogIDx0ZXh0IHg9IjE1OCIgeT0iNjUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkI8L3RleHQ+CiAgPHRleHQgeD0iMzQ4IiB5PSI2NSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+QzwvdGV4dD4KICA8dGV4dCB4PSIzNDgiIHk9IjE2NCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+RDwvdGV4dD4KICA8dGV4dCB4PSIxNTgiIHk9IjE2NCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+QTwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iNzUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJlbmQiPjMwMDwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iMTU1IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0iZW5kIj4xMDA8L3RleHQ+CiAgPHRleHQgeD0iMTcwIiB5PSIyMjQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjI8L3RleHQ+CiAgPHRleHQgeD0iMzQwIiB5PSIyMjQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjU8L3RleHQ+CiAgPHRleHQgeD0iMjU1IiB5PSIxMTQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwYjVkNmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNsb2Nrd2lzZSBDeWNsZTwvdGV4dD4KPC9zdmc+", "diagramAlt": "P-V diagram showing clockwise rectangular cycle ABCDA from 2 L to 5 L and 100 kPa to 300 kPa", "solution_en": "For a clockwise cycle on a P–V graph, net work done by the gas equals the enclosed area (positive). ΔP = (300 − 100) kPa = 2 × 10⁵ Pa. ΔV = (5 − 2) L = 3 × 10⁻³ m³. W = ΔP × ΔV = 2 × 10⁵ × 3 × 10⁻³ = +600 J.", "solution_hi": "P–V ग्राफ पर दक्षिणावर्त चक्र के लिए गैस द्वारा किया गया कुल कार्य बंद क्षेत्रफल (धनात्मक) के बराबर होता है। ΔP = 200 kPa = 2 × 10⁵ Pa तथा ΔV = 3 L = 3 × 10⁻³ m³। अतः W = ΔP × ΔV = +600 J।", "ncertRef": "Class 11 Physics, Ch. 11 — Cyclic Processes"}, {"id": "M03", "subject": "Physics", "chapter": "Ray Optics", "difficulty": "Easy", "question_en": "A convex lens of focal length 20 cm forms a real and inverted image of the exact same size as the object. What is the distance between the object and the image?", "question_hi": "20 सेमी फोकस दूरी वाला उत्तल लेंस वस्तु के समान आकार का वास्तविक एवं उल्टा प्रतिबिंब बनाता है। वस्तु और प्रतिबिंब के बीच की दूरी कितनी है?", "options_en": ["20 cm", "40 cm", "60 cm", "80 cm"], "options_hi": ["20 सेमी", "40 सेमी", "60 सेमी", "80 सेमी"], "correctIndex": 3, "solution_en": "A convex lens forms a real image equal in size to the object when the object is placed at 2F (u = −2f = −40 cm). The image forms at 2F on the other side (v = +2f = +40 cm). Distance = |u| + |v| = 4f = 80 cm.", "solution_hi": "उत्तल लेंस वस्तु के बराबर वास्तविक प्रतिबिंब तब बनाता है जब वस्तु 2F पर हो (u = −40 सेमी) और प्रतिबिंब दूसरी ओर 2F पर बने (v = +40 सेमी)। अतः कुल दूरी = 4f = 80 सेमी।", "ncertRef": "Class 12 Physics, Ch. 9 — Thin Lens Formula"}, {"id": "M04", "subject": "Chemistry", "chapter": "Chemical Kinetics", "difficulty": "Easy", "question_en": "From the potential energy profile shown below (Reactants = 50 kJ/mol, Transition state = 140 kJ/mol, Products = 30 kJ/mol), determine the forward activation energy (Ea) and enthalpy change (ΔH).", "question_hi": "नीचे दिए गए स्थितिज ऊर्जा ग्राफ (अभिकारक = 50 kJ/mol, संक्रमण अवस्था = 140 kJ/mol, उत्पाद = 30 kJ/mol) से अग्र अभिक्रिया की सक्रियण ऊर्जा (Ea) और एन्थैल्पी परिवर्तन (ΔH) ज्ञात कीजिए।", "options_en": ["Ea = 90 kJ/mol, ΔH = −20 kJ/mol", "Ea = 110 kJ/mol, ΔH = +20 kJ/mol", "Ea = 90 kJ/mol, ΔH = +20 kJ/mol", "Ea = 140 kJ/mol, ΔH = −20 kJ/mol"], "options_hi": ["Ea = 90 kJ/mol, ΔH = −20 kJ/mol", "Ea = 110 kJ/mol, ΔH = +20 kJ/mol", "Ea = 90 kJ/mol, ΔH = +20 kJ/mol", "Ea = 140 kJ/mol, ΔH = −20 kJ/mol"], "correctIndex": 0, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMjUwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjI1MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyNTAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gQXhlcyAtLT4KICA8bGluZSB4MT0iNzUiIHkxPSIyMTAiIHgyPSI0MjAiIHkyPSIyMTAiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8bGluZSB4MT0iNzUiIHkxPSIyMTAiIHgyPSI3NSIgeTI9IjI1IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHRleHQgeD0iMjQiIHk9IjEyMiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDI0IDEyMikiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBvdGVudGlhbCBFbmVyZ3kgKGtKL21vbCk8L3RleHQ+CiAgPHRleHQgeD0iMjUwIiB5PSIyMzYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJlYWN0aW9uIENvb3JkaW5hdGUg4oaSPC90ZXh0PgogIDwhLS0gSG9yaXpvbnRhbCByZWZlcmVuY2UgbGluZXMgLS0+CiAgPGxpbmUgeDE9Ijc1IiB5MT0iNTAiIHgyPSIyMzUiIHkyPSI1MCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2UtZGFzaGFycmF5PSI0LDQiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGxpbmUgeDE9Ijc1IiB5MT0iMTQ1IiB4Mj0iMzEwIiB5Mj0iMTQ1IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS1kYXNoYXJyYXk9IjQsNCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8bGluZSB4MT0iNzUiIHkxPSIxNzUiIHgyPSIzOTUiIHkyPSIxNzUiIHN0cm9rZT0iIzBmNzY2ZSIgc3Ryb2tlLWRhc2hhcnJheT0iNCw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDwhLS0gQ3VydmUgLS0+CiAgPHBhdGggZD0iTSA4OCwxNDUgTCAxNDUsMTQ1IEMgMTg1LDE0NSAxOTgsNTAgMjM1LDUwIEMgMjcyLDUwIDI5MiwxNzUgMzM1LDE3NSBMIDQwMiwxNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8IS0tIFBlYWsgbWFya2VyIC0tPgogIDxjaXJjbGUgY3g9IjIzNSIgY3k9IjUwIiByPSI0LjUiIGZpbGw9IiNiOTFjMWMiLz4KICA8dGV4dCB4PSIyMzUiIHk9IjM4IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYjkxYzFjIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UcmFuc2l0aW9uIFN0YXRlPC90ZXh0PgogIDwhLS0gQXhpcyB2YWx1ZXMgLS0+CiAgPHRleHQgeD0iNjciIHk9IjU0IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYjkxYzFjIiB0ZXh0LWFuY2hvcj0iZW5kIj4xNDA8L3RleHQ+CiAgPHRleHQgeD0iNjciIHk9IjE0OSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzMzNDE1NSIgdGV4dC1hbmNob3I9ImVuZCI+NTA8L3RleHQ+CiAgPHRleHQgeD0iNjciIHk9IjE3OSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmNzY2ZSIgdGV4dC1hbmNob3I9ImVuZCI+MzA8L3RleHQ+CiAgPCEtLSBMYWJlbHMgLS0+CiAgPHRleHQgeD0iMTE4IiB5PSIxMzUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJlYWN0YW50czwvdGV4dD4KICA8dGV4dCB4PSIzNjgiIHk9IjE2NSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmNzY2ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHJvZHVjdHM8L3RleHQ+CiAgPCEtLSBFYSBhcnJvdyAtLT4KICA8bGluZSB4MT0iMjEwIiB5MT0iNTMiIHgyPSIyMTAiIHkyPSIxNDIiIHN0cm9rZT0iI2I5MWMxYyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8dGV4dCB4PSIxOTAiIHk9IjEwMiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2I5MWMxYyIgdGV4dC1hbmNob3I9ImVuZCI+RWEoZik8L3RleHQ+CiAgPCEtLSBEZWx0YSBIIGJyYWNrZXQgLS0+CiAgPGxpbmUgeDE9IjM5NSIgeTE9IjE0NyIgeDI9IjM5NSIgeTI9IjE3MyIgc3Ryb2tlPSIjMGY3NjZlIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI0MDMiIHk9IjE2NCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmNzY2ZSI+zpRIPC90ZXh0Pgo8L3N2Zz4=", "diagramAlt": "Reaction energy profile with reactants at 50 kJ/mol, peak transition state at 140 kJ/mol, and products at 30 kJ/mol", "solution_en": "Forward activation energy Ea(f) = E(TS) − E(Reactants) = 140 − 50 = 90 kJ/mol. Enthalpy change ΔH = E(Products) − E(Reactants) = 30 − 50 = −20 kJ/mol (exothermic reaction).", "solution_hi": "अग्र सक्रियण ऊर्जा Ea(f) = संक्रमण अवस्था − अभिकारक = 140 − 50 = 90 kJ/mol। एन्थैल्पी परिवर्तन ΔH = उत्पाद − अभिकारक = 30 − 50 = −20 kJ/mol (ऊष्माक्षेपी अभिक्रिया)।", "ncertRef": "Class 12 Chemistry, Ch. 3 — Activation Energy"}, {"id": "M05", "subject": "Chemistry", "chapter": "Coordination Compounds", "difficulty": "Medium", "question_en": "What is the correct IUPAC name of the coordination compound [Co(NH₃)₅Cl]Cl₂?", "question_hi": "उपसहसंयोजन यौगिक [Co(NH₃)₅Cl]Cl₂ का सही IUPAC नाम क्या है?", "options_en": ["Chloridopentaamminecobalt(III) chloride", "Pentaamminechloridocobalt(III) chloride", "Pentaamminechloridocobalt(II) chloride", "Pentaamminecobalt(III) trichloride"], "options_hi": ["क्लोरिडोपेन्टाऐम्मीनकोबाल्ट(III) क्लोराइड", "पेन्टाऐम्मीनक्लोरिडोकोबाल्ट(III) क्लोराइड", "पेन्टाऐम्मीनक्लोरिडोकोबाल्ट(II) क्लोराइड", "पेन्टाऐम्मीनकोबाल्ट(III) ट्राइक्लोराइड"], "correctIndex": 1, "solution_en": "Ligands are named alphabetically (prefixes ignored): 'ammine' before 'chlorido'. For Co oxidation state: x + 5(0) + (−1) + 2(−1) = 0 ⇒ x = +3. So the name is Pentaamminechloridocobalt(III) chloride.", "solution_hi": "लिगैंडों के नाम वर्णानुक्रम में लिखे जाते हैं (उपसर्ग छोड़कर): 'ammine' पहले और 'chlorido' बाद में। Co की ऑक्सीकरण संख्या: x + 0 − 1 − 2 = 0 ⇒ x = +3। सही नाम: पेन्टाऐम्मीनक्लोरिडोकोबाल्ट(III) क्लोराइड।", "ncertRef": "Class 12 Chemistry, Ch. 5 — Nomenclature of Coordination Compounds"}, {"id": "M06", "subject": "Chemistry", "chapter": "Electrochemistry", "difficulty": "Easy", "question_en": "For a Daniell cell represented as Zn(s) | Zn²⁺(1 M) || Cu²⁺(1 M) | Cu(s), given E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V, what is the standard cell EMF (E°cell)?", "question_hi": "डेनियल सेल Zn(s) | Zn²⁺(1 M) || Cu²⁺(1 M) | Cu(s) के लिए, यदि E°(Zn²⁺/Zn) = −0.76 V और E°(Cu²⁺/Cu) = +0.34 V हो, तो मानक सेल विभव (E°cell) कितना होगा?", "options_en": ["+0.42 V", "−1.10 V", "+1.10 V", "−0.42 V"], "options_hi": ["+0.42 V", "−1.10 V", "+1.10 V", "−0.42 V"], "correctIndex": 2, "solution_en": "E°cell = E°(cathode) − E°(anode) = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn) = +0.34 V − (−0.76 V) = +1.10 V.", "solution_hi": "E°cell = E°(कैथोड) − E°(एनोड) = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn) = +0.34 − (−0.76) = +1.10 V।", "ncertRef": "Class 12 Chemistry, Ch. 2 — Galvanic Cells"}, {"id": "M07", "subject": "Botany", "chapter": "Cell: The Unit of Life", "difficulty": "Easy", "question_en": "Identify the correct statement regarding the semi-autonomous organelle illustrated below (showing outer membrane, inner membrane folded into cristae, circular DNA, and 70S ribosomes).", "question_hi": "नीचे दर्शाए गए अर्ध-स्वायत्त कोशिकांग (बाहरी झिल्ली, क्रिस्टी में मुड़ी आंतरिक झिल्ली, वृत्ताकार DNA तथा 70S राइबोसोम युक्त) के संदर्भ में सही कथन चुनिए।", "options_en": ["It is the site of aerobic respiration producing ATP, and possesses its own circular DNA and 70S ribosomes.", "It carries out oxygenic photosynthesis and stores starch granules.", "It contains hydrolytic enzymes active at acidic pH for intracellular digestion.", "It synthesizes glycoproteins and glycolipids exclusively for secretion."], "options_hi": ["यह वायवीय श्वसन का स्थल है जो ATP बनाता है, और इसमें स्वयं का वृत्ताकार DNA व 70S राइबोसोम होता है।", "यह ऑक्सीजनी प्रकाश संश्लेषण करता है और स्टार्च कणिकाओं का संग्रह करता है।", "इसमें अंतःकोशिकीय पाचन के लिए अम्लीय pH पर सक्रिय जल-अपघटनी एंजाइम होते हैं।", "यह केवल स्राव के लिए ग्लाइकोप्रोटीन और ग्लाइकोलिपिड का संश्लेषण करता है।"], "correctIndex": 0, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMjIwIiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjIyMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjUyMCIgaGVpZ2h0PSIyMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gT3V0ZXIgbWVtYnJhbmUgLS0+CiAgPGVsbGlwc2UgY3g9IjI2MCIgY3k9IjExMiIgcng9IjEzOCIgcnk9IjYyIiBmaWxsPSIjZmZmN2VkIiBzdHJva2U9IiNiNDUzMDkiIHN0cm9rZS13aWR0aD0iNCIvPgogIDwhLS0gSW5uZXIgbWVtYnJhbmUgd2l0aCBjcmlzdGFlIGZvbGRzIC0tPgogIDxwYXRoIGQ9Ik0gMTQyLDExMiBDIDE0Miw3NiAxNzgsNjMgMjA2LDYzIEwgMjA2LDEwMSBDIDIwNiwxMTAgMjIyLDExMCAyMjIsMTAxIEwgMjIyLDYzIEwgMjUyLDYzIEwgMjUyLDEwNiBDIDI1MiwxMTUgMjY5LDExNSAyNjksMTA2IEwgMjY5LDYzIEwgMzAyLDYzIEwgMzAyLDk3IEMgMzAyLDEwNiAzMTgsMTA2IDMxOCw5NyBMIDMxOCw2NCBDIDM1NSw2OCAzNzgsODYgMzc4LDExMiBDIDM3OCwxMzkgMzUyLDE1NyAzMTAsMTYxIEwgMzEwLDEyNyBDIDMxMCwxMTggMjk0LDExOCAyOTQsMTI3IEwgMjk0LDE2MSBMIDI2MSwxNjEgTCAyNjEsMTI0IEMgMjYxLDExNSAyNDUsMTE1IDI0NSwxMjQgTCAyNDUsMTYxIEwgMjA0LDE2MSBMIDIwNCwxMjkgQyAyMDQsMTIwIDE4OCwxMjAgMTg4LDEyOSBMIDE4OCwxNTggQyAxNTcsMTUxIDE0MiwxMzYgMTQyLDExMiBaIgogICAgICAgIGZpbGw9IiNmZWYzYzciIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8IS0tIENpcmN1bGFyIEROQSAtLT4KICA8Y2lyY2xlIGN4PSIxNzEiIGN5PSIxMTQiIHI9IjExIiBmaWxsPSJub25lIiBzdHJva2U9IiM2ZDI4ZDkiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSIzLDIiLz4KICA8IS0tIFJpYm9zb21lcyA3MFMgZG90cyAtLT4KICA8Y2lyY2xlIGN4PSIyMzYiIGN5PSIxMzgiIHI9IjMiIGZpbGw9IiMwZjE3MmEiLz4KICA8Y2lyY2xlIGN4PSIzMzUiIGN5PSIxMjkiIHI9IjMiIGZpbGw9IiMwZjE3MmEiLz4KICA8Y2lyY2xlIGN4PSIyODUiIGN5PSI4OSIgcj0iMyIgZmlsbD0iIzBmMTcyYSIvPgogIDwhLS0gUG9pbnRlciBsYWJlbHMgLS0+CiAgPGxpbmUgeDE9IjE2MiIgeTE9IjYwIiB4Mj0iMTIyIiB5Mj0iMzAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8dGV4dCB4PSIxMTgiIHk9IjMwIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJlbmQiPk91dGVyIG1lbWJyYW5lPC90ZXh0PgogIDxsaW5lIHgxPSIzMTIiIHkxPSI4MCIgeDI9IjM5NCIgeTI9IjM4IiBzdHJva2U9IiMwYjVkNmIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPHRleHQgeD0iMzk4IiB5PSI0MiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGI1ZDZiIj5DcmlzdGFlIChpbmZvbGRpbmdzKTwvdGV4dD4KICA8bGluZSB4MT0iMTcxIiB5MT0iMTI1IiB4Mj0iMTIwIiB5Mj0iMTg0IiBzdHJva2U9IiM2ZDI4ZDkiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPHRleHQgeD0iMTE2IiB5PSIxODgiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzZkMjhkOSIgdGV4dC1hbmNob3I9ImVuZCI+Q2lyY3VsYXIgRE5BPC90ZXh0PgogIDxsaW5lIHgxPSIzMzgiIHkxPSIxMjkiIHgyPSIzOTgiIHkyPSIxODAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8dGV4dCB4PSI0MDIiIHk9IjE4NCIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1Ij43MFMgUmlib3NvbWU8L3RleHQ+Cjwvc3ZnPg==", "diagramAlt": "Cross-section diagram of mitochondrion showing outer membrane, inner membrane cristae, circular DNA, and 70S ribosomes", "solution_en": "The diagram shows a mitochondrion. Mitochondria are the sites of aerobic respiration (producing cellular ATP), divide by fission, and contain a single circular DNA molecule, a few RNA molecules, and 70S ribosomes.", "solution_hi": "यह आरेख माइटोकॉन्ड्रिया का है। यह वायवीय श्वसन द्वारा ATP का निर्माण करता है और इसमें स्वयं का वृत्ताकार DNA, कुछ RNA तथा 70S राइबोसोम पाए जाते हैं।", "ncertRef": "Class 11 Biology, Ch. 8 — Mitochondria"}, {"id": "M08", "subject": "Botany", "chapter": "Molecular Basis of Inheritance", "difficulty": "Medium", "question_en": "According to Chargaff's rule, if a double-stranded DNA molecule contains 22% Guanine (G), what will be the percentage of Adenine (A) in that DNA?", "question_hi": "चारगाफ के नियम के अनुसार, यदि किसी द्विरज्जुकी DNA अणु में 22% ग्वानीन (G) है, तो उसमें एडिनीन (A) का प्रतिशत क्या होगा?", "options_en": ["22%", "44%", "56%", "28%"], "options_hi": ["22%", "44%", "56%", "28%"], "correctIndex": 3, "solution_en": "In double-stranded DNA, [G] = [C] and [A] = [T]. Since G = 22%, C = 22%, so G + C = 44%. The remaining 100% − 44% = 56% is equally shared by A and T. Thus, A = 56% / 2 = 28%.", "solution_hi": "द्विरज्जुकी DNA में [G] = [C] तथा [A] = [T] होता है। अतः C = 22%, तो G + C = 44%। शेष A + T = 56%, इसलिए A = 56 / 2 = 28%।", "ncertRef": "Class 12 Biology, Ch. 5 — Structure of Polynucleotide Chain"}, {"id": "M09", "subject": "Botany", "chapter": "Photosynthesis in Higher Plants", "difficulty": "Easy", "question_en": "In the C₄ (Hatch–Slack) pathway, what is the primary CO₂ acceptor present inside the mesophyll cells?", "question_hi": "C₄ (हैच-स्लैक) पथ में, पर्णमध्योतक (मीज़ोफिल) कोशिकाओं के अंदर पाया जाने वाला प्राथमिक CO₂ ग्राही क्या है?", "options_en": ["Ribulose-1,5-bisphosphate (RuBP)", "Phosphoenolpyruvate (PEP)", "Oxaloacetic acid (OAA)", "3-Phosphoglyceric acid (3-PGA)"], "options_hi": ["राइबुलोज-1,5-बाइफॉस्फेट (RuBP)", "फॉस्फोइनोल पायरुवेट (PEP)", "ऑक्सैलोऐसिटिक अम्ल (OAA)", "3-फॉस्फोग्लिसरिक अम्ल (3-PGA)"], "correctIndex": 1, "solution_en": "In C₄ plants, mesophyll cells lack RuBisCO and instead use PEP carboxylase (PEPcase). The 3-carbon molecule phosphoenolpyruvate (PEP) is the primary CO₂ acceptor, forming oxaloacetic acid (OAA) as the first stable 4-C product.", "solution_hi": "C₄ पौधों की मीज़ोफिल कोशिकाओं में प्राथमिक CO₂ ग्राही 3-कार्बन अणु फॉस्फोइनोल पायरुवेट (PEP) होता है, जो PEPcase एंजाइम की मदद से प्रथम स्थिर 4-C उत्पाद OAA बनाता है।", "ncertRef": "Class 11 Biology, Ch. 11 — The C4 Pathway"}, {"id": "M10", "subject": "Zoology", "chapter": "Breathing and Exchange of Gases", "difficulty": "Medium", "question_en": "Which set of conditions in the metabolically active tissues causes a RIGHT shift in the oxygen–haemoglobin dissociation curve (promoting dissociation of O₂)?", "question_hi": "ऊतकों में कौन-सी परिस्थितियों का समूह ऑक्सीजन-हीमोग्लोबिन वियोजन वक्र को दाईं ओर (Right shift) विस्थापित करता है?", "options_en": ["Low pCO₂, low H⁺ concentration, and low temperature", "High pO₂, low pCO₂, and high pH", "High pCO₂, high H⁺ concentration, and higher temperature", "High pO₂, low H⁺ concentration, and low temperature"], "options_hi": ["कम pCO₂, कम H⁺ सांद्रता और कम तापमान", "उच्च pO₂, कम pCO₂ और उच्च pH", "उच्च pCO₂, उच्च H⁺ सांद्रता और अधिक तापमान", "उच्च pO₂, कम H⁺ सांद्रता और कम तापमान"], "correctIndex": 2, "solution_en": "In tissues, low pO₂, high pCO₂, high H⁺ concentration (low pH), and higher temperature favor dissociation of oxygen from oxyhaemoglobin (Bohr effect), shifting the sigmoid curve to the right.", "solution_hi": "ऊतकों में उच्च pCO₂, उच्च H⁺ सांद्रता (कम pH) तथा अधिक तापमान ऑक्सीहीमोग्लोबिन के वियोजन (बोर प्रभाव) को बढ़ावा देते हैं जिससे वक्र दाईं ओर खिसक जाता है।", "ncertRef": "Class 11 Biology, Ch. 14 — Transport of Oxygen"}, {"id": "M11", "subject": "Zoology", "chapter": "Body Fluids and Circulation", "difficulty": "Easy", "question_en": "In the standard electrocardiogram (ECG) trace shown below, what electrical event of the cardiac cycle does the highlighted QRS complex represent?", "question_hi": "नीचे दर्शाए गए मानक इलेक्ट्रोकार्डियोग्राम (ECG) में रेखांकित QRS कॉम्प्लेक्स हृदय चक्र की किस विद्युतीय घटना को दर्शाता है?", "options_en": ["Depolarisation of the ventricles", "Depolarisation of the atria", "Repolarisation of the ventricles", "Repolarisation of the atria"], "options_hi": ["निलयों का विध्रुवीकरण (Depolarisation)", "आलिंदों का विध्रुवीकरण", "निलयों का पुनः ध्रुवीकरण", "आलिंदों का पुनः ध्रुवीकरण"], "correctIndex": 0, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMTkwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE5MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIxOTAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gRmFpbnQgYmFzZWxpbmUgZ3JpZCAtLT4KICA8bGluZSB4MT0iMjgiIHkxPSIxMjUiIHgyPSI0MzIiIHkyPSIxMjUiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8IS0tIEVDRyBUcmFjZSAtLT4KICA8cGF0aCBkPSJNIDM1LDEyNSBMIDk1LDEyNSBRIDExMiw5NiAxMzAsMTI1IEwgMTc4LDEyNSBMIDE5MSwxNDIgTCAyMTAsMzYgTCAyMjgsMTU0IEwgMjQzLDEyNSBMIDI4OCwxMjUgUSAzMTgsNzQgMzQ4LDEyNSBMIDQyNSwxMjUiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPCEtLSBIaWdobGlnaHQgYm94IGFyb3VuZCBRUlMgLS0+CiAgPHJlY3QgeD0iMTgwIiB5PSIyNCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjE0MiIgcng9IjgiIGZpbGw9IiMwYjVkNmIiIGZpbGwtb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMGI1ZDZiIiBzdHJva2UtZGFzaGFycmF5PSI0LDMiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPCEtLSBXYXZlIGxhYmVscyAtLT4KICA8dGV4dCB4PSIxMTIiIHk9Ijk2IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QPC90ZXh0PgogIDx0ZXh0IHg9IjIxNCIgeT0iMjAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwYjVkNmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlFSUyBDb21wbGV4PC90ZXh0PgogIDx0ZXh0IHg9IjE4NCIgeT0iMTU4IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5RPC90ZXh0PgogIDx0ZXh0IHg9IjIxMCIgeT0iNTQiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJlbmQiPlIgPC90ZXh0PgogIDx0ZXh0IHg9IjIzNCIgeT0iMTY4IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TPC90ZXh0PgogIDx0ZXh0IHg9IjMxOCIgeT0iODQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+Cjwvc3ZnPg==", "diagramAlt": "Standard ECG waveform highlighting the QRS complex between the P wave and T wave", "solution_en": "P-wave represents atrial depolarisation, the QRS complex represents ventricular depolarisation (which initiates ventricular contraction), and the T-wave represents ventricular repolarisation.", "solution_hi": "P-तरंग आलिंद के विध्रुवीकरण को, QRS कॉम्प्लेक्स निलय के विध्रुवीकरण (जो संकुचन प्रारंभ करता है) को और T-तरंग निलय के पुनः ध्रुवीकरण को दर्शाती है।", "ncertRef": "Class 11 Biology, Ch. 15 — Electrocardiograph (ECG)"}, {"id": "M12", "subject": "Zoology", "chapter": "Neural Control and Coordination", "difficulty": "Easy", "question_en": "When a neuron is in the resting state (not conducting any impulse), the axonal membrane is comparatively:", "question_hi": "जब कोई तंत्रिका कोशिका विश्रामावस्था (आवेग संचरण रहित) में होती है, तो एक्सॉन झिल्ली तुलनात्मक रूप से होती है:", "options_en": ["More permeable to Na⁺ ions and nearly impermeable to K⁺ ions", "More permeable to K⁺ ions and nearly impermeable to Na⁺ ions", "Equally permeable to both Na⁺ and K⁺ ions", "Impermeable to both Na⁺ and K⁺ ions"], "options_hi": ["Na⁺ आयनों के लिए अधिक पारगम्य और K⁺ के लिए लगभग अपारगम्य", "K⁺ आयनों के लिए अधिक पारगम्य और Na⁺ के लिए लगभग अपारगम्य", "Na⁺ और K⁺ दोनों आयनों के लिए समान रूप से पारगम्य", "Na⁺ और K⁺ दोनों आयनों के लिए अपारगम्य"], "correctIndex": 1, "solution_en": "At rest, the axonal membrane is comparatively more permeable to potassium ions (K⁺) and nearly impermeable to sodium ions (Na⁺), as well as impermeable to negatively charged proteins inside the axoplasm.", "solution_hi": "विश्रामावस्था में एक्सॉन झिल्ली K⁺ आयनों के प्रति अधिक पारगम्य और Na⁺ आयनों के प्रति लगभग अपारगम्य होती है।", "ncertRef": "Class 11 Biology, Ch. 18 — Generation and Conduction of Nerve Impulse"}]};
 
@@ -3418,6 +3591,720 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
 
   </script>
   <script>
+/* Firebase Auth + Chunked Bidirectional Firestore Cloud Sync
+ * Keeps IndexedDB as fast primary offline storage; syncs under users/{uid}/...
+ * Respects Firestore 1 MB document limit by storing questions in subcollections:
+ *   users/{uid}/tests/{testId}                    (metadata only)
+ *   users/{uid}/tests/{testId}/questions/{qNo}    (batched individual docs)
+ *   users/{uid}/attempts/{attemptId}              (summary + responses/analytics)
+ *   users/{uid}/attempts/{attemptId}/questions/{qNo} (batched snapshot docs)
+ *   users/{uid}/mistakes_vault/{safeVaultKey}     (1 question per doc)
+ */
+(function (global) {
+  "use strict";
+
+  const FIREBASE_CONFIG = Object.freeze({
+    apiKey: "AIzaSyCPlVsIDqSKYBO7mLk6xnX3SA5JF66jUXI",
+    authDomain: "ojas-neet-cbt.firebaseapp.com",
+    projectId: "ojas-neet-cbt",
+    storageBucket: "ojas-neet-cbt.firebasestorage.app",
+    messagingSenderId: "933778193982",
+    appId: "1:933778193982:web:d852daba9ece614dbf1b6f",
+  });
+
+  const MAX_BATCH_OPS = 100;
+  const MAX_BATCH_BYTES = 3.5 * 1024 * 1024; // stay safely under 10 MB Firestore batch cap
+  const MAX_FIELD_DIAGRAM_BYTES = 820 * 1024; // keep individual doc safely under 1 MB limit
+
+  let app = null;
+  let auth = null;
+  let db = null;
+  let initialized = false;
+  let currentUser = null;
+  let syncInFlight = false;
+  let queuedSync = false;
+  let lastSyncedAt = null;
+  let syncStatus = "offline"; // synced | syncing | offline
+  let listeners = { onAuth: null, onStatus: null, onDataMerged: null, onToast: null };
+
+  function emitToast(msg, kind = "info") {
+    if (typeof listeners.onToast === "function") listeners.onToast(msg, kind);
+  }
+
+  function setStatus(status, detail) {
+    syncStatus = status;
+    if (typeof listeners.onStatus === "function") {
+      listeners.onStatus({ status, detail: detail || "", lastSyncedAt, user: currentUser });
+    }
+  }
+
+  function safeDocId(raw) {
+    const clean = String(raw || "doc")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 120);
+    return clean || "doc";
+  }
+
+  function padQNo(index) {
+    return `q_${String(index + 1).padStart(4, "0")}`;
+  }
+
+  function byteLen(obj) {
+    try {
+      return new TextEncoder().encode(JSON.stringify(obj)).length;
+    } catch (_e) {
+      return String(obj || "").length;
+    }
+  }
+
+  function toMillis(iso) {
+    if (!iso) return 0;
+    const ms = Date.parse(iso);
+    return Number.isNaN(ms) ? 0 : ms;
+  }
+
+  function logFirestoreError(err, operationType, path) {
+    const u = auth ? auth.currentUser : null;
+    const info = {
+      error: err && err.message ? err.message : String(err),
+      code: err && err.code ? err.code : undefined,
+      operationType,
+      path: path || null,
+      authInfo: {
+        userId: u ? u.uid : null,
+        email: u ? u.email : null,
+        emailVerified: u ? u.emailVerified : null,
+      },
+    };
+    console.warn("Firestore Sync Info:", JSON.stringify(info));
+    return info;
+  }
+
+  function sanitizeQuestionForCloud(q, idx, updatedAt) {
+    let diagram = typeof q.diagram === "string" ? q.diagram : "";
+    let diagramOmitted = false;
+    if (diagram && byteLen(diagram) > MAX_FIELD_DIAGRAM_BYTES) {
+      diagram = "";
+      diagramOmitted = true;
+    }
+    const cleanOptsEn = Array.isArray(q.options_en) ? q.options_en.map((v) => String(v == null ? "" : v)) : [];
+    const cleanOptsHi = Array.isArray(q.options_hi) ? q.options_hi.map((v) => String(v == null ? "" : v)) : [];
+
+    return {
+      qNo: padQNo(idx),
+      data: {
+        orderIndex: idx,
+        id: String(q.id || `Q${idx + 1}`),
+        subject: String(q.subject || "General").slice(0, 120),
+        chapter: String(q.chapter || "Mixed").slice(0, 200),
+        difficulty: String(q.difficulty || "Medium").slice(0, 40),
+        question_en: String(q.question_en || "").slice(0, 25000),
+        question_hi: String(q.question_hi || "").slice(0, 25000),
+        options_en: cleanOptsEn.slice(0, 8),
+        options_hi: cleanOptsHi.slice(0, 8),
+        correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
+        diagram,
+        diagramAlt: String(q.diagramAlt || "").slice(0, 500),
+        solution_en: String(q.solution_en || "").slice(0, 30000),
+        solution_hi: String(q.solution_hi || "").slice(0, 30000),
+        ncertRef: String(q.ncertRef || "").slice(0, 500),
+        vaultKeyOrigin: q.vaultKeyOrigin ? String(q.vaultKeyOrigin).slice(0, 200) : "",
+        updatedAt: updatedAt || new Date().toISOString(),
+      },
+      diagramOmitted,
+    };
+  }
+
+  async function commitBatchedWrites(ops) {
+    // ops: Array<{ type: 'set' | 'delete', ref, data?, options? }>
+    let batch = db.batch();
+    let count = 0;
+    let estBytes = 0;
+
+    for (const op of ops) {
+      const sz = op.type === "set" ? byteLen(op.data) : 64;
+      if (count > 0 && (count >= MAX_BATCH_OPS || estBytes + sz > MAX_BATCH_BYTES)) {
+        await batch.commit();
+        batch = db.batch();
+        count = 0;
+        estBytes = 0;
+      }
+      if (op.type === "set") {
+        batch.set(op.ref, op.data, op.options || {});
+      } else {
+        batch.delete(op.ref);
+      }
+      count++;
+      estBytes += sz;
+    }
+
+    if (count > 0) {
+      await batch.commit();
+    }
+  }
+
+  function isBrowserOnline() {
+    return global.navigator && global.navigator.onLine !== false;
+  }
+
+  function isRestrictedLocalProtocol() {
+    const p = String(global.location && global.location.protocol || "").toLowerCase();
+    return p === "content:" || p === "file:";
+  }
+
+  function init(callbacks) {
+    listeners = { ...listeners, ...(callbacks || {}) };
+
+    if (!isBrowserOnline()) {
+      setStatus("offline", "No internet");
+    }
+
+    global.addEventListener("online", () => {
+      if (currentUser) {
+        syncAll("auto-online");
+      } else {
+        setStatus("offline", "Sign in to sync");
+      }
+    });
+    global.addEventListener("offline", () => {
+      setStatus("offline", "No internet");
+    });
+
+    if (isRestrictedLocalProtocol()) {
+      setStatus("offline", "HTTPS needed for cloud sync");
+      return false;
+    }
+
+    if (!global.firebase || typeof global.firebase.initializeApp !== "function") {
+      setStatus("offline", "Firebase SDK unavailable");
+      return false;
+    }
+
+    try {
+      app = global.firebase.apps && global.firebase.apps.length
+        ? global.firebase.apps[0]
+        : global.firebase.initializeApp(FIREBASE_CONFIG);
+      auth = global.firebase.auth();
+      db = global.firebase.firestore();
+      initialized = true;
+
+      // Enable local Auth persistence cleanly
+      auth.setPersistence(global.firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+      // Complete mobile redirect sign-in gracefully when returning from Google OAuth
+      auth.getRedirectResult().then((res) => {
+        if (res && res.user) {
+          emitToast(`Signed in as ${res.user.displayName || res.user.email}`, "success");
+        }
+      }).catch((err) => {
+        if (err && err.code && err.code !== "auth/no-current-user") {
+          emitToast(`Sign-in redirect failed: ${err.message}`, "error");
+        }
+      });
+
+      auth.onAuthStateChanged((user) => {
+        currentUser = user || null;
+        if (typeof listeners.onAuth === "function") {
+          listeners.onAuth(currentUser);
+        }
+        if (currentUser) {
+          ensureUserProfile(currentUser).finally(() => {
+            if (isBrowserOnline()) {
+              syncAll("auth-change");
+            } else {
+              setStatus("offline", "No internet");
+            }
+          });
+        } else {
+          setStatus("offline", "Local only");
+        }
+      });
+
+      return true;
+    } catch (err) {
+      logFirestoreError(err, "init", null);
+      setStatus("offline", "Sync init failed");
+      return false;
+    }
+  }
+
+  async function ensureUserProfile(user) {
+    if (!db || !user) return;
+    const ref = db.collection("users").doc(user.uid);
+    try {
+      await ref.set(
+        {
+          uid: user.uid,
+          email: String(user.email || "").slice(0, 320),
+          displayName: String(user.displayName || "").slice(0, 120),
+          photoURL: String(user.photoURL || "").slice(0, 2048),
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      logFirestoreError(err, "write", `users/${user.uid}`);
+    }
+  }
+
+  async function signInWithGoogle() {
+    if (isRestrictedLocalProtocol()) {
+      emitToast("Open your HTTPS GitHub Pages link to use Google Sign-In.", "error");
+      return;
+    }
+    if (!initialized || !auth) {
+      emitToast("Firebase SDK is offline or could not load. Local IndexedDB still works.", "error");
+      return;
+    }
+    const provider = new global.firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    try {
+      const cred = await auth.signInWithPopup(provider);
+      if (cred && cred.user) {
+        emitToast(`Welcome, ${cred.user.displayName || cred.user.email}!`, "success");
+      }
+    } catch (err) {
+      const code = err && err.code;
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        emitToast("Popup blocked — redirecting to Google Sign-In…", "info");
+        try {
+          await auth.signInWithRedirect(provider);
+        } catch (redErr) {
+          emitToast(`Sign-in failed: ${redErr.message || code}`, "error");
+        }
+        return;
+      }
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        return;
+      }
+      if (code === "auth/unauthorized-domain") {
+        emitToast("Add this domain under Firebase Console → Auth → Settings → Authorized domains.", "error");
+        return;
+      }
+      emitToast(`Sign-in error: ${err && err.message ? err.message : "Failed"}`, "error");
+    }
+  }
+
+  async function signOut() {
+    if (!auth) return;
+    try {
+      await auth.signOut();
+      emitToast("Signed out. Your local tests & history remain safe in IndexedDB.");
+    } catch (err) {
+      emitToast(`Sign-out error: ${err.message}`, "error");
+    }
+  }
+
+  /* -------------------- Cloud Upload Helpers -------------------- */
+  async function pushSingleTest(uid, test) {
+    const testDocId = safeDocId(test.id);
+    const metaRef = db.collection("users").doc(uid).collection("tests").doc(testDocId);
+    const questionsCol = metaRef.collection("questions");
+    const updatedAt = test.updatedAt || new Date().toISOString();
+    const qs = Array.isArray(test.questions) ? test.questions : [];
+    const subjects = Array.from(new Set(qs.map((q) => String(q.subject || "General")))).slice(0, 12);
+
+    const meta = {
+      id: String(test.id),
+      title: String(test.title || "NEET Test").slice(0, 240),
+      subtitle: String(test.subtitle || "").slice(0, 400),
+      durationMinutes: Number(test.durationMinutes) || 15,
+      marksCorrect: Number(test.marksCorrect ?? 4),
+      marksWrong: Number(test.marksWrong ?? -1),
+      isBuiltIn: Boolean(test.isBuiltIn),
+      questionCount: qs.length,
+      subjects,
+      deleted: false,
+      updatedAt,
+      syncedAt: new Date().toISOString(),
+    };
+
+    // Push individual questions first so metadata only marks synced once all chunks exist
+    let omittedDiagrams = 0;
+    const ops = qs.map((q, idx) => {
+      const clean = sanitizeQuestionForCloud(q, idx, updatedAt);
+      if (clean.diagramOmitted) omittedDiagrams++;
+      return {
+        type: "set",
+        ref: questionsCol.doc(clean.qNo),
+        data: clean.data,
+      };
+    });
+    ops.push({ type: "set", ref: metaRef, data: meta });
+
+    await commitBatchedWrites(ops);
+    if (omittedDiagrams > 0) {
+      emitToast(`Synced "${meta.title}" (${omittedDiagrams} oversized diagram(s) kept local only).`, "info");
+    }
+  }
+
+  async function pushSingleAttempt(uid, attempt) {
+    const docId = safeDocId(attempt.attemptId);
+    const attRef = db.collection("users").doc(uid).collection("attempts").doc(docId);
+    const qCol = attRef.collection("questions");
+    const qs = Array.isArray(attempt.questionSnapshot) ? attempt.questionSnapshot : [];
+    const nowIso = attempt.submittedAt || new Date().toISOString();
+
+    const summaryDoc = {
+      attemptId: String(attempt.attemptId),
+      testId: String(attempt.testId || ""),
+      testTitle: String(attempt.testTitle || "").slice(0, 240),
+      submittedAt: nowIso,
+      updatedAt: attempt.updatedAt || nowIso,
+      score: Number(attempt.score) || 0,
+      maxScore: Number(attempt.maxScore) || 0,
+      marksCorrect: Number(attempt.marksCorrect ?? 4),
+      marksWrong: Number(attempt.marksWrong ?? -1),
+      totalQuestions: Number(attempt.totalQuestions) || qs.length,
+      correctCount: Number(attempt.correctCount) || 0,
+      wrongCount: Number(attempt.wrongCount) || 0,
+      unattemptedCount: Number(attempt.unattemptedCount) || 0,
+      accuracyPct: Number(attempt.accuracyPct) || 0,
+      attemptRatePct: Number(attempt.attemptRatePct) || 0,
+      timeUsedSec: Number(attempt.timeUsedSec) || 0,
+      totalDurationSec: Number(attempt.totalDurationSec) || 0,
+      timeBenchmarkSec: Number(attempt.timeBenchmarkSec) || 60,
+      responses: attempt.responses || {},
+      timeSpentByQ: attempt.timeSpentByQ || {},
+      quadrantData: Array.isArray(attempt.quadrantData) ? attempt.quadrantData : [],
+      chapterBreakdown: Array.isArray(attempt.chapterBreakdown) ? attempt.chapterBreakdown : [],
+      hasQuestionsSubcollection: qs.length > 0,
+      deleted: false,
+      syncedAt: new Date().toISOString(),
+    };
+
+    const ops = qs.map((q, idx) => {
+      const clean = sanitizeQuestionForCloud(q, idx, nowIso);
+      return {
+        type: "set",
+        ref: qCol.doc(clean.qNo),
+        data: clean.data,
+      };
+    });
+    ops.push({ type: "set", ref: attRef, data: summaryDoc });
+    await commitBatchedWrites(ops);
+  }
+
+  async function pushSingleMistake(uid, item) {
+    const docId = safeDocId(item.vaultKey);
+    const ref = db.collection("users").doc(uid).collection("mistakes_vault").doc(docId);
+    const updatedAt = item.resolvedAt && toMillis(item.resolvedAt) > toMillis(item.lastSeenAt)
+      ? item.resolvedAt
+      : item.lastSeenAt || new Date().toISOString();
+    const cleanQ = sanitizeQuestionForCloud(item.question || {}, 0, updatedAt).data;
+
+    await ref.set({
+      vaultKey: String(item.vaultKey),
+      sourceTestId: String(item.sourceTestId || ""),
+      sourceTestTitle: String(item.sourceTestTitle || "").slice(0, 240),
+      subject: String(item.subject || "General").slice(0, 120),
+      chapter: String(item.chapter || "Mixed").slice(0, 200),
+      lastStatus: String(item.lastStatus || "wrong"),
+      lastUserAnswer: item.lastUserAnswer === undefined || item.lastUserAnswer === null ? null : Number(item.lastUserAnswer),
+      wrongCount: Number(item.wrongCount) || 0,
+      skipCount: Number(item.skipCount) || 0,
+      lastSeenAt: String(item.lastSeenAt || updatedAt),
+      resolvedAt: item.resolvedAt ? String(item.resolvedAt) : "",
+      updatedAt,
+      question: cleanQ,
+      syncedAt: new Date().toISOString(),
+    });
+  }
+
+  async function deleteRemoteTest(testId) {
+    if (!initialized || !db || !currentUser || !isBrowserOnline()) return;
+    const uid = currentUser.uid;
+    const metaRef = db.collection("users").doc(uid).collection("tests").doc(safeDocId(testId));
+    try {
+      const qSnap = await metaRef.collection("questions").get();
+      const ops = qSnap.docs.map((d) => ({ type: "delete", ref: d.ref }));
+      ops.push({
+        type: "set",
+        ref: metaRef,
+        data: {
+          id: String(testId),
+          deleted: true,
+          updatedAt: new Date().toISOString(),
+          syncedAt: new Date().toISOString(),
+        },
+        options: { merge: true },
+      });
+      await commitBatchedWrites(ops);
+    } catch (err) {
+      logFirestoreError(err, "delete", `users/${uid}/tests/${testId}`);
+    }
+  }
+
+  async function deleteRemoteAttempt(attemptId) {
+    if (!initialized || !db || !currentUser || !isBrowserOnline()) return;
+    const uid = currentUser.uid;
+    const attRef = db.collection("users").doc(uid).collection("attempts").doc(safeDocId(attemptId));
+    try {
+      const qSnap = await attRef.collection("questions").get();
+      const ops = qSnap.docs.map((d) => ({ type: "delete", ref: d.ref }));
+      ops.push({
+        type: "set",
+        ref: attRef,
+        data: {
+          attemptId: String(attemptId),
+          deleted: true,
+          updatedAt: new Date().toISOString(),
+          syncedAt: new Date().toISOString(),
+        },
+        options: { merge: true },
+      });
+      await commitBatchedWrites(ops);
+    } catch (err) {
+      logFirestoreError(err, "delete", `users/${uid}/attempts/${attemptId}`);
+    }
+  }
+
+  /* -------------------- Bidirectional Merge Sync -------------------- */
+  async function syncAll(_reason) {
+    if (!initialized || !db || !currentUser) {
+      setStatus("offline", currentUser ? "No internet" : "Local only");
+      return { ok: false, skipped: true };
+    }
+    if (!isBrowserOnline()) {
+      setStatus("offline", "No internet");
+      return { ok: false, offline: true };
+    }
+    if (syncInFlight) {
+      queuedSync = true;
+      return { ok: true, queued: true };
+    }
+
+    syncInFlight = true;
+    setStatus("syncing", "Syncing…");
+    const uid = currentUser.uid;
+    const stats = { pushed: 0, pulled: 0 };
+
+    try {
+      const userRoot = db.collection("users").doc(uid);
+
+      // 1. Sync TESTS (metadata + batched questions subcollection)
+      const [localTests, remoteTestsSnap] = await Promise.all([
+        global.CBTDB.getAllTests(),
+        userRoot.collection("tests").get(),
+      ]);
+      const localTestMap = new Map(localTests.map((t) => [t.id, t]));
+      const remoteTestMap = new Map();
+      remoteTestsSnap.forEach((doc) => {
+        const d = doc.data();
+        if (d && d.id) remoteTestMap.set(d.id, { ref: doc.ref, data: d });
+      });
+
+      const allTestIds = new Set([...localTestMap.keys(), ...remoteTestMap.keys()]);
+      for (const tid of allTestIds) {
+        const loc = localTestMap.get(tid);
+        const rem = remoteTestMap.get(tid);
+
+        if (rem && rem.data.deleted) {
+          if (loc && toMillis(rem.data.updatedAt) >= toMillis(loc.updatedAt)) {
+            await global.CBTDB.deleteTest(tid);
+            stats.pulled++;
+          } else if (loc) {
+            await pushSingleTest(uid, loc);
+            stats.pushed++;
+          }
+          continue;
+        }
+
+        if (loc && !rem) {
+          await pushSingleTest(uid, loc);
+          stats.pushed++;
+        } else if (!loc && rem) {
+          const qSnap = await rem.ref.collection("questions").get();
+          const qs = qSnap.docs
+            .map((d) => d.data())
+            .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+          if (qs.length || !rem.data.questionCount) {
+            await global.CBTDB.saveTest({
+              id: rem.data.id,
+              title: rem.data.title,
+              subtitle: rem.data.subtitle || "",
+              durationMinutes: rem.data.durationMinutes || 15,
+              marksCorrect: rem.data.marksCorrect ?? 4,
+              marksWrong: rem.data.marksWrong ?? -1,
+              isBuiltIn: Boolean(rem.data.isBuiltIn),
+              updatedAt: rem.data.updatedAt || new Date().toISOString(),
+              questions: qs,
+            });
+            stats.pulled++;
+          }
+        } else if (loc && rem) {
+          const lt = toMillis(loc.updatedAt);
+          const rt = toMillis(rem.data.updatedAt);
+          if (lt > rt + 1000) {
+            await pushSingleTest(uid, loc);
+            stats.pushed++;
+          } else if (rt > lt + 1000) {
+            const qSnap = await rem.ref.collection("questions").get();
+            const qs = qSnap.docs
+              .map((d) => d.data())
+              .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+            if (qs.length) {
+              await global.CBTDB.saveTest({
+                id: rem.data.id,
+                title: rem.data.title,
+                subtitle: rem.data.subtitle || "",
+                durationMinutes: rem.data.durationMinutes || 15,
+                marksCorrect: rem.data.marksCorrect ?? 4,
+                marksWrong: rem.data.marksWrong ?? -1,
+                isBuiltIn: Boolean(rem.data.isBuiltIn),
+                updatedAt: rem.data.updatedAt,
+                questions: qs,
+              });
+              stats.pulled++;
+            }
+          }
+        }
+      }
+
+      // 2. Sync ATTEMPTS / REPORT CARDS (summary + batched question snapshots)
+      const [localAttempts, remoteAttSnap] = await Promise.all([
+        global.CBTDB.getAllAttempts(),
+        userRoot.collection("attempts").get(),
+      ]);
+      const localAttMap = new Map(localAttempts.map((a) => [a.attemptId, a]));
+      const remoteAttMap = new Map();
+      remoteAttSnap.forEach((doc) => {
+        const d = doc.data();
+        if (d && d.attemptId) remoteAttMap.set(d.attemptId, { ref: doc.ref, data: d });
+      });
+
+      const allAttIds = new Set([...localAttMap.keys(), ...remoteAttMap.keys()]);
+      for (const aid of allAttIds) {
+        const loc = localAttMap.get(aid);
+        const rem = remoteAttMap.get(aid);
+
+        if (rem && rem.data.deleted) {
+          if (loc) {
+            await global.CBTDB.deleteAttempt(aid);
+            stats.pulled++;
+          }
+          continue;
+        }
+
+        if (loc && !rem) {
+          await pushSingleAttempt(uid, loc);
+          stats.pushed++;
+        } else if (!loc && rem) {
+          let qs = [];
+          if (rem.data.hasQuestionsSubcollection !== false) {
+            const qSnap = await rem.ref.collection("questions").get();
+            qs = qSnap.docs
+              .map((d) => d.data())
+              .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+          }
+          if (!qs.length && rem.data.testId) {
+            const matchedTest = await global.CBTDB.getTest(rem.data.testId);
+            if (matchedTest && Array.isArray(matchedTest.questions)) {
+              qs = matchedTest.questions;
+            }
+          }
+          const hydrated = { ...rem.data, questionSnapshot: qs };
+          delete hydrated.hasQuestionsSubcollection;
+          delete hydrated.deleted;
+          delete hydrated.syncedAt;
+          await global.CBTDB.saveAttempt(hydrated);
+          stats.pulled++;
+        }
+      }
+
+      // 3. Sync MISTAKE VAULT (merge by vaultKey + newest timestamp, keep max counts)
+      const [localMistakes, remoteMistakesSnap] = await Promise.all([
+        global.CBTDB.getAllMistakes(),
+        userRoot.collection("mistakes_vault").get(),
+      ]);
+      const localMMap = new Map(localMistakes.map((m) => [m.vaultKey, m]));
+      const remoteMMap = new Map();
+      remoteMistakesSnap.forEach((doc) => {
+        const d = doc.data();
+        if (d && d.vaultKey) remoteMMap.set(d.vaultKey, d);
+      });
+
+      const allMKeys = new Set([...localMMap.keys(), ...remoteMMap.keys()]);
+      for (const mk of allMKeys) {
+        const loc = localMMap.get(mk);
+        const rem = remoteMMap.get(mk);
+        const locTs = loc ? Math.max(toMillis(loc.lastSeenAt), toMillis(loc.resolvedAt)) : 0;
+        const remTs = rem ? Math.max(toMillis(rem.lastSeenAt), toMillis(rem.resolvedAt), toMillis(rem.updatedAt)) : 0;
+
+        if (loc && !rem) {
+          await pushSingleMistake(uid, loc);
+          stats.pushed++;
+        } else if (!loc && rem) {
+          const clean = { ...rem };
+          delete clean.syncedAt;
+          delete clean.updatedAt;
+          await global.CBTDB.saveMistake(clean);
+          stats.pulled++;
+        } else if (loc && rem) {
+          const maxWrong = Math.max(Number(loc.wrongCount) || 0, Number(rem.wrongCount) || 0);
+          const maxSkip = Math.max(Number(loc.skipCount) || 0, Number(rem.skipCount) || 0);
+          if (locTs > remTs + 1000) {
+            await pushSingleMistake(uid, { ...loc, wrongCount: maxWrong, skipCount: maxSkip });
+            stats.pushed++;
+          } else if (remTs > locTs + 1000) {
+            const clean = { ...rem, wrongCount: maxWrong, skipCount: maxSkip };
+            delete clean.syncedAt;
+            delete clean.updatedAt;
+            await global.CBTDB.saveMistake(clean);
+            stats.pulled++;
+          }
+        }
+      }
+
+      lastSyncedAt = new Date().toISOString();
+      setStatus("synced", "Synced");
+
+      if (stats.pulled > 0 && typeof listeners.onDataMerged === "function") {
+        await listeners.onDataMerged(stats);
+      }
+      return { ok: true, ...stats };
+    } catch (err) {
+      logFirestoreError(err, "sync", `users/${uid}`);
+      const code = err && err.code;
+      if (code === "permission-denied") {
+        setStatus("offline", "Rules setup needed");
+        emitToast("Firestore permissions denied — publish firestore.rules in Firebase Console.", "error");
+      } else if (code === "unavailable" || !isBrowserOnline()) {
+        setStatus("offline", "Offline");
+      } else {
+        setStatus("offline", "Sync paused");
+        emitToast(`Cloud sync error: ${err && err.message ? err.message : "Retrying later"}`, "error");
+      }
+      return { ok: false, error: err };
+    } finally {
+      syncInFlight = false;
+      if (queuedSync) {
+        queuedSync = false;
+        setTimeout(() => syncAll("queued"), 400);
+      }
+    }
+  }
+
+  global.CBTSync = {
+    FIREBASE_CONFIG,
+    init,
+    signInWithGoogle,
+    signOut,
+    syncAll,
+    deleteRemoteTest,
+    deleteRemoteAttempt,
+    getUser: () => currentUser,
+    getStatus: () => syncStatus,
+    isInitialized: () => initialized,
+  };
+})(window);
+
+  </script>
+  <script>
 /* NEET CBT Portal — Core Application Controller
  * Persistent IndexedDB history, flexible JSON test importer, full CBT exam engine,
  * Mistake Vault practice loop, and interactive Performance Report Card.
@@ -3886,6 +4773,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         if (!test) return;
         askConfirm("Delete Test?", `Remove "${test.title}" from My Tests? Past saved reports remain safe in History.`, async () => {
           await window.CBTDB.deleteTest(id);
+          if (window.CBTSync && window.CBTSync.getUser()) {
+            window.CBTSync.deleteRemoteTest(id).catch(() => {});
+          }
           await loadAllData();
           renderDashboard();
           showToast("Test deleted from My Tests.");
@@ -3977,6 +4867,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         const id = btn.dataset.deleteAttempt;
         askConfirm("Delete Attempt Report?", "This permanently removes the selected past report from IndexedDB.", async () => {
           await window.CBTDB.deleteAttempt(id);
+          if (window.CBTSync && window.CBTSync.getUser()) {
+            window.CBTSync.deleteRemoteAttempt(id).catch(() => {});
+          }
           await loadAllData();
           renderDashboard();
           showToast("Attempt deleted.");
@@ -4078,6 +4971,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         await loadAllData();
         renderDashboard();
         showToast("Marked as mastered and cleared from active vault.", "success");
+        triggerAutoSync("mistake-mastered");
       });
     });
   }
@@ -4478,6 +5372,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     state.reportChapter = "ALL";
     showView("report");
     showToast("Attempt saved permanently to IndexedDB!", "success");
+    triggerAutoSync("attempt-submitted");
   }
 
   /* -------------------- Report Card Rendering -------------------- */
@@ -4669,6 +5564,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
       $("dlg-import").close();
       $("import-json-text").value = "";
       showToast(`Imported "${testObj.title}" (${testObj.questions.length} Qs) into IndexedDB!`, "success");
+      triggerAutoSync("test-imported");
     } catch (err) {
       errEl.textContent = `Import failed: ${err.message || "Invalid JSON format"}`;
       errEl.hidden = false;
@@ -4699,6 +5595,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         `Restored ${res.testsRestored} tests, ${res.attemptsRestored} reports, ${res.mistakesRestored} vault items.`,
         "success"
       );
+      triggerAutoSync("backup-restored");
     } catch (err) {
       const msg = `Restore failed: ${err.message || "Invalid backup JSON"}`;
       if (errEl && $("dlg-backup").open) {
@@ -5001,12 +5898,114 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     });
   }
 
+  /* -------------------- Cloud Auth & Sync UI -------------------- */
+  function triggerAutoSync(reason) {
+    if (window.CBTSync && window.CBTSync.getUser()) {
+      window.CBTSync.syncAll(reason).catch(() => {});
+    }
+  }
+
+  function renderAuthUI(user) {
+    const signInBtn = $("btn-google-signin");
+    const userBadge = $("cloud-user-badge");
+    const avatar = $("cloud-user-avatar");
+    const nameEl = $("cloud-user-name");
+    const signOutBtn = $("btn-google-signout");
+    const syncNowBtn = $("btn-sync-now");
+    if (!signInBtn || !userBadge) return;
+
+    if (user) {
+      signInBtn.hidden = true;
+      userBadge.hidden = false;
+      if (signOutBtn) signOutBtn.hidden = false;
+      if (syncNowBtn) syncNowBtn.hidden = false;
+
+      const label = user.displayName || user.email || "Student";
+      const first = label.split(/\s+|@/)[0];
+      nameEl.textContent = first;
+      userBadge.title = user.email || label;
+
+      if (user.photoURL) {
+        avatar.innerHTML = `<img src="${esc(user.photoURL)}" alt="">`;
+        const img = avatar.querySelector("img");
+        if (img) {
+          img.addEventListener("error", () => {
+            avatar.textContent = first.slice(0, 1).toUpperCase();
+          }, { once: true });
+        }
+      } else {
+        avatar.textContent = first.slice(0, 1).toUpperCase();
+      }
+    } else {
+      signInBtn.hidden = false;
+      userBadge.hidden = true;
+      if (signOutBtn) signOutBtn.hidden = true;
+      if (syncNowBtn) syncNowBtn.hidden = true;
+    }
+  }
+
+  function renderSyncPill(info) {
+    const pill = $("cloud-sync-pill");
+    const text = $("cloud-sync-text");
+    if (!pill || !text) return;
+    const st = info && info.status ? info.status : "offline";
+    pill.classList.remove("synced", "syncing", "offline");
+    pill.classList.add(st);
+    if (st === "synced") {
+      text.textContent = "Synced";
+    } else if (st === "syncing") {
+      text.textContent = "Syncing…";
+    } else {
+      text.textContent = info && info.detail && info.detail.includes("No internet") ? "Offline" : "Offline";
+      pill.title = (info && info.detail) || "Offline — local IndexedDB active";
+    }
+  }
+
+  function bindCloudEvents() {
+    const signInBtn = $("btn-google-signin");
+    const signOutBtn = $("btn-google-signout");
+    const syncNowBtn = $("btn-sync-now");
+    if (signInBtn) {
+      signInBtn.addEventListener("click", () => {
+        if (window.CBTSync) window.CBTSync.signInWithGoogle();
+      });
+    }
+    if (signOutBtn) {
+      signOutBtn.addEventListener("click", () => {
+        if (window.CBTSync) window.CBTSync.signOut();
+      });
+    }
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener("click", async () => {
+        if (!window.CBTSync) return;
+        const res = await window.CBTSync.syncAll("manual");
+        if (res && res.ok && !res.queued) {
+          showToast(`Cloud sync complete (${res.pushed || 0} pushed, ${res.pulled || 0} pulled).`, "success");
+        }
+      });
+    }
+  }
+
   /* -------------------- Bootstrap -------------------- */
   async function init() {
     setupDialogFallbacks();
     bindEvents();
+    bindCloudEvents();
     await loadAllData();
     renderDashboard();
+    if (window.CBTSync) {
+      window.CBTSync.init({
+        onAuth: (user) => renderAuthUI(user),
+        onStatus: (info) => renderSyncPill(info),
+        onToast: (msg, kind) => showToast(msg, kind),
+        onDataMerged: async () => {
+          await loadAllData();
+          if (state.view === "dashboard") {
+            renderDashboard();
+          }
+        },
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
