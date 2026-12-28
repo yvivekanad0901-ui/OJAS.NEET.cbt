@@ -2192,6 +2192,101 @@ dialog::backdrop {
   font-weight: 600;
 }
 
+
+/* ---------- Pre-Test Custom Timer Modal ---------- */
+.timer-modal-meta {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.timer-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.timer-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.timer-preset-btn:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.timer-preset-btn[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+.timer-preset-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.timer-preset-btn[aria-pressed="true"] .timer-preset-name {
+  color: var(--brand);
+}
+
+.timer-preset-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-input-group {
+  display: grid;
+  gap: 6px;
+}
+
+.timer-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer-input-row .field-input {
+  width: 110px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.timer-pace-preview {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 1px solid rgba(11, 93, 107, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 7px 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .timer-chips-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Toast Notifications ---------- */
 .toast-container {
   position: fixed;
@@ -2727,6 +2822,33 @@ dialog::backdrop {
   </main>
 
   <!-- ==================== NATIVE MODAL DIALOGS ==================== -->
+
+  <!-- Pre-Test Custom Timer Modal -->
+  <dialog id="dlg-start-timer" closedby="any" aria-labelledby="dlg-timer-title">
+    <form id="timer-setup-form" method="dialog" class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-timer-title">Set Test Timer</h1>
+      </div>
+      <div>
+        <div id="timer-test-title" style="font-weight:800;font-size:1rem;color:var(--ink);">Mock Test</div>
+        <p id="timer-test-meta" class="timer-modal-meta"></p>
+      </div>
+      <div id="timer-chips-grid" class="timer-chips-grid" role="group" aria-label="Timer presets"></div>
+      <div class="timer-input-group">
+        <label for="timer-custom-minutes" style="font-size:0.84rem;font-weight:700;color:var(--ink);">Custom Minutes (1–360)</label>
+        <div class="timer-input-row">
+          <input id="timer-custom-minutes" type="number" class="field-input" min="1" max="360" step="1" inputmode="numeric" required>
+          <span style="font-size:0.86rem;font-weight:600;color:var(--ink-muted);">minutes</span>
+        </div>
+        <p id="timer-pace-preview" class="timer-pace-preview" aria-live="polite">Pace: —</p>
+      </div>
+      <div id="timer-setup-error" class="dialog-error" hidden role="alert"></div>
+      <div class="dialog-actions">
+        <button type="submit" formmethod="dialog" formnovalidate value="cancel" class="btn btn-secondary">Cancel</button>
+        <button type="submit" value="start" class="btn btn-primary">Start Test</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Submit Exam Confirmation -->
   <dialog id="dlg-submit" aria-labelledby="dlg-submit-title">
@@ -4795,6 +4917,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     dbStatus: null,
     timerHandle: null,
     confirmCallback: null,
+    pendingExam: null,
   };
 
   /* -------------------- Utilities -------------------- */
@@ -5200,7 +5323,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     grid.querySelectorAll("[data-start-test]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const test = state.tests.find((x) => x.id === btn.dataset.startTest);
-        if (test) startExam(test, false);
+        if (test) openStartTimerModal(test, false);
       });
     });
 
@@ -5255,7 +5378,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
           <td data-label="Score" class="num"><strong>${a.score} / ${a.maxScore}</strong></td>
           <td data-label="Accuracy" class="num"><span class="badge ${accCls}">${acc}%</span></td>
           <td data-label="Wrong" class="num"><span style="color:var(--err);font-weight:800;">${a.wrongCount}</span></td>
-          <td data-label="Time Used" class="num">${esc(fmtDur(a.timeUsedSec))}</td>
+          <td data-label="Time Used" class="num">${esc(fmtDur(a.timeUsedSec))}${(() => { const am = a.allocatedMinutes || (a.totalDurationSec ? Math.round(a.totalDurationSec / 60) : 0); return am ? `<div style="font-size:0.72rem;color:var(--ink-muted);font-weight:600;">/ ${am}m${a.customDuration ? " custom" : ""}</div>` : ""; })()}</td>
           <td data-label="Action">
             <div class="row-actions">
               <button type="button" class="btn btn-soft btn-sm" data-view-report="${esc(a.attemptId)}">View Report</button>
@@ -5414,14 +5537,84 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     });
   }
 
+  /* -------------------- Pre-Test Custom Timer Modal -------------------- */
+  function formatPaceText(minutes, totalQuestions) {
+    const qCount = Math.max(1, totalQuestions);
+    const secPerQ = Math.round((minutes * 60) / qCount);
+    if (secPerQ < 60) return `Pace: ~${secPerQ} sec / question`;
+    if (secPerQ % 60 === 0) return `Pace: ~${secPerQ / 60} min / question`;
+    return `Pace: ~${Math.floor(secPerQ / 60)}m ${secPerQ % 60}s / question`;
+  }
+
+  function updateTimerModalUI(minutes) {
+    const pending = state.pendingExam;
+    if (!pending) return;
+    const clamped = Math.min(360, Math.max(1, Math.round(Number(minutes) || pending.defaultMin)));
+    $("timer-pace-preview").textContent = formatPaceText(clamped, pending.totalQ);
+    document.querySelectorAll("#timer-chips-grid .timer-preset-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(Number(btn.dataset.minutes) === clamped));
+    });
+  }
+
+  function openStartTimerModal(test, isMistakePractice) {
+    if (!test || !test.questions || !test.questions.length) {
+      showToast("This test has no questions.", "error");
+      return;
+    }
+    const totalQ = test.questions.length;
+    const defaultMin = Math.min(360, Math.max(1, Math.round(Number(test.durationMinutes) || totalQ)));
+    state.pendingExam = { test, isMistakePractice: Boolean(isMistakePractice), totalQ, defaultMin };
+
+    $("timer-test-title").textContent = test.title;
+    $("timer-test-meta").textContent = `${totalQ} Question${totalQ === 1 ? "" : "s"} · Default: ${defaultMin} min`;
+
+    const presets = [
+      { label: "Default", minutes: defaultMin, sub: `${defaultMin} min (JSON)` },
+      { label: "Bio Sprint (30s/Q)", minutes: Math.min(360, Math.max(5, Math.round(totalQ * 0.5))), sub: `${Math.min(360, Math.max(5, Math.round(totalQ * 0.5)))} min` },
+      { label: "Ultra Pressure (20s/Q)", minutes: Math.min(360, Math.max(5, Math.round(totalQ / 3))), sub: `${Math.min(360, Math.max(5, Math.round(totalQ / 3)))} min` },
+      { label: "NEET Standard (1m/Q)", minutes: Math.min(360, Math.max(1, totalQ)), sub: `${Math.min(360, Math.max(1, totalQ))} min` },
+    ];
+
+    const chipsHost = $("timer-chips-grid");
+    chipsHost.innerHTML = presets
+      .map(
+        (pr) => `
+      <button type="button" class="timer-preset-btn" data-minutes="${pr.minutes}" aria-pressed="${pr.minutes === defaultMin}">
+        <span class="timer-preset-name">${esc(pr.label)}</span>
+        <span class="timer-preset-sub">${esc(pr.sub)}</span>
+      </button>`
+      )
+      .join("");
+
+    chipsHost.querySelectorAll(".timer-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.minutes);
+        $("timer-custom-minutes").value = String(val);
+        updateTimerModalUI(val);
+      });
+    });
+
+    const input = $("timer-custom-minutes");
+    input.value = String(defaultMin);
+    $("timer-setup-error").hidden = true;
+    updateTimerModalUI(defaultMin);
+    $("dlg-start-timer").showModal();
+    input.focus();
+    input.select();
+  }
+
   /* -------------------- CBT Exam Engine -------------------- */
-  function startExam(test, isMistakePractice) {
+  function startExam(test, isMistakePractice, overrideMinutes) {
     if (!test || !test.questions || !test.questions.length) {
       showToast("This test has no questions.", "error");
       return;
     }
 
-    const totalSec = Math.max(60, Math.round((test.durationMinutes || test.questions.length) * 60));
+    const defaultMin = Math.max(1, Math.round(Number(test.durationMinutes) || test.questions.length));
+    const hasOverride = overrideMinutes !== undefined && overrideMinutes !== null && Number.isFinite(Number(overrideMinutes));
+    const allocatedMinutes = hasOverride ? Math.min(360, Math.max(1, Math.round(Number(overrideMinutes)))) : defaultMin;
+    const customDuration = hasOverride && allocatedMinutes !== defaultMin;
+    const totalSec = Math.max(60, allocatedMinutes * 60);
     const statuses = {};
     const timeSpentByQ = {};
     test.questions.forEach((q, idx) => {
@@ -5436,6 +5629,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
       responses: {},
       statuses,
       timeSpentByQ,
+      allocatedMinutes,
+      customDuration,
       totalDurationSec: totalSec,
       remainingSec: totalSec,
       paused: false,
@@ -5789,6 +5984,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
       accuracyPct: Number(accuracyPct.toFixed(1)),
       attemptRatePct: Number(attemptRatePct.toFixed(1)),
       timeUsedSec,
+      allocatedMinutes: ex.allocatedMinutes,
+      customDuration: Boolean(ex.customDuration),
       totalDurationSec: ex.totalDurationSec,
       timeBenchmarkSec,
       responses: { ...ex.responses },
@@ -5831,7 +6028,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     if (!r) return;
 
     $("report-title").textContent = r.testTitle;
-    $("report-meta").textContent = `Submitted ${formatDateTime(r.submittedAt)} · ${r.totalQuestions} Questions · Saved in IndexedDB`;
+    const rAlloc = r.allocatedMinutes || (r.totalDurationSec ? Math.round(r.totalDurationSec / 60) : 0);
+    const rTimerNote = rAlloc ? ` · Timer: ${rAlloc}m${r.customDuration ? " (Custom)" : ""}` : "";
+    $("report-meta").textContent = `Submitted ${formatDateTime(r.submittedAt)} · ${r.totalQuestions} Questions${rTimerNote} · Saved in IndexedDB`;
     $("report-score-big").textContent = `${r.score} / ${r.maxScore}`;
 
     $("report-kpis").innerHTML = `
@@ -6354,6 +6553,54 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         openZoom(e.target);
       }
     });
+
+    // Pre-Test Custom Timer Modal bindings
+    const timerInput = $("timer-custom-minutes");
+    const timerForm = $("timer-setup-form");
+    const timerDlg = $("dlg-start-timer");
+    if (timerInput) {
+      timerInput.addEventListener("input", () => {
+        $("timer-setup-error").hidden = true;
+        const val = Number(timerInput.value);
+        if (Number.isFinite(val) && val >= 1 && val <= 360) {
+          updateTimerModalUI(val);
+        } else {
+          document.querySelectorAll("#timer-chips-grid .timer-preset-btn").forEach((b) => {
+            b.setAttribute("aria-pressed", "false");
+          });
+          $("timer-pace-preview").textContent = "Enter a value between 1 and 360 minutes.";
+        }
+      });
+    }
+    if (timerForm && timerDlg) {
+      timerForm.addEventListener("submit", (e) => {
+        const submitter = e.submitter;
+        if (submitter && submitter.value === "cancel") {
+          state.pendingExam = null;
+          return;
+        }
+        e.preventDefault();
+        const val = Math.round(Number(timerInput.value));
+        if (!Number.isFinite(val) || val < 1 || val > 360) {
+          const err = $("timer-setup-error");
+          err.textContent = "Please enter a duration between 1 and 360 minutes.";
+          err.hidden = false;
+          timerInput.focus();
+          return;
+        }
+        const pending = state.pendingExam;
+        state.pendingExam = null;
+        timerDlg.close("start");
+        if (pending && pending.test) {
+          startExam(pending.test, pending.isMistakePractice, val);
+        }
+      });
+      timerDlg.addEventListener("close", () => {
+        if (timerDlg.returnValue !== "start") {
+          state.pendingExam = null;
+        }
+      });
+    }
   }
 
   /* -------------------- Cloud Auth & Sync UI -------------------- */
