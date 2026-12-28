@@ -1213,20 +1213,63 @@ body.exam-mode .site-header {
 }
 
 .q-diagram-fig {
-  margin: 12px 0 18px;
-  padding: 10px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  margin: 0.75rem 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
   text-align: center;
 }
 
 .q-diagram-fig img {
   display: block;
-  margin: 0 auto;
-  max-height: 260px;
+  max-inline-size: 100%;
+  max-block-size: 20rem;
   width: auto;
-  border-radius: 6px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  padding: 0.5rem;
+  margin: 0.75rem auto;
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.q-diagram-fig img:hover {
+  border-color: var(--brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.zoom-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: -0.35rem;
+}
+
+dialog.dialog-zoom:modal {
+  width: min(96vw, 920px);
+  max-height: 92dvh;
+}
+
+.zoom-img-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  overflow: auto;
+  max-height: 74dvh;
+}
+
+.zoom-img-wrap img {
+  max-inline-size: 100%;
+  max-block-size: 70dvh;
+  object-fit: contain;
+  display: block;
 }
 
 .options-group {
@@ -2225,7 +2268,8 @@ dialog::backdrop {
             </div>
 
             <figure id="q-diagram-wrap" class="q-diagram-fig" hidden>
-              <img id="q-diagram-img" src="" alt="Question diagram">
+              <img id="q-diagram-img" src="" alt="Question diagram" tabindex="0" role="button" aria-label="Tap to zoom diagram">
+              <figcaption class="zoom-hint">Tap diagram to zoom</figcaption>
             </figure>
 
             <fieldset id="q-options-group" class="options-group">
@@ -2452,6 +2496,19 @@ dialog::backdrop {
         <button value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
         <button value="confirm" class="btn btn-danger">Delete</button>
       </form>
+    </div>
+  </dialog>
+
+  <!-- Diagram Tap-to-Zoom Modal -->
+  <dialog id="dlg-diagram-zoom" class="dialog-zoom" closedby="any" aria-labelledby="dlg-zoom-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-zoom-title">Diagram View</h1>
+        <form method="dialog"><button value="close" class="btn btn-secondary btn-sm" autofocus>Close</button></form>
+      </div>
+      <div class="zoom-img-wrap">
+        <img id="zoom-diagram-img" src="" alt="Zoomed diagram">
+      </div>
     </div>
   </dialog>
 
@@ -2987,14 +3044,87 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
   }
 
+  const DIAGRAM_KEYS = [
+    "diagram_b64",
+    "diagram",
+    "image",
+    "image_b64",
+    "diagram_base64",
+    "image_url",
+    "img",
+    "figure",
+    "graph",
+  ];
+
   function safeImgSrc(src) {
     if (!src || typeof src !== "string") return "";
     const trimmed = src.trim();
-    if (/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,[a-zA-Z0-9+/=\s]+$/.test(trimmed)) {
+    const b64Match = trimmed.match(/^(data:image\/(?:png|jpeg|jpg|gif|webp|svg\+xml);base64,)([\s\S]+)$/i);
+    if (b64Match) {
+      const payload = b64Match[2].replace(/\s+/g, "");
+      if (/^[a-zA-Z0-9+/_=-]+$/.test(payload)) {
+        return b64Match[1] + payload;
+      }
+    }
+    if (/^data:image\/svg\+xml;utf8,/i.test(trimmed) && !/<script/i.test(trimmed) && !/\bon\w+\s*=/i.test(trimmed)) {
       return trimmed;
     }
     if (/^https?:\/\//i.test(trimmed)) {
       return trimmed;
+    }
+    return "";
+  }
+
+  function normalizeDiagramValue(rawDiagram) {
+    if (!rawDiagram) return "";
+    if (typeof rawDiagram === "object" && !Array.isArray(rawDiagram)) {
+      const nested = rawDiagram.src || rawDiagram.url || rawDiagram.data || rawDiagram.base64 || rawDiagram.b64 || rawDiagram.en || rawDiagram.hi || "";
+      return typeof nested === "string" ? normalizeDiagramValue(nested) : "";
+    }
+    if (typeof rawDiagram !== "string") return "";
+    const trimmed = rawDiagram.trim();
+    if (!trimmed) return "";
+    if (/^data:image\//i.test(trimmed)) return safeImgSrc(trimmed);
+    if (/^https?:\/\//i.test(trimmed)) return safeImgSrc(trimmed);
+    if (/^<svg[\s>]/i.test(trimmed)) {
+      if (/<script/i.test(trimmed) || /\bon\w+\s*=/i.test(trimmed) || /javascript:/i.test(trimmed)) {
+        return "";
+      }
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(trimmed)));
+        return `data:image/svg+xml;base64,${b64}`;
+      } catch (_e) {
+        return "";
+      }
+    }
+    // Raw Base64 string (no data:image or http prefix): prepend data:image/png;base64,
+    const compact = trimmed.replace(/\s+/g, "");
+    if (compact.length >= 20 && /^[a-zA-Z0-9+/_=-]+$/.test(compact)) {
+      return safeImgSrc(`data:image/png;base64,${compact}`);
+    }
+    return "";
+  }
+
+  function findDiagramInObject(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return "";
+    for (const k of DIAGRAM_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k]) {
+        const resolved = normalizeDiagramValue(obj[k]);
+        if (resolved) return resolved;
+      }
+    }
+    return "";
+  }
+
+  function extractQuestionDiagram(item) {
+    if (!item || typeof item !== "object") return "";
+    const rootHit = findDiagramInObject(item);
+    if (rootHit) return rootHit;
+
+    const containers = [item.en, item.hi, item.question, item.stem, item.prompt, item.media];
+    for (const box of containers) {
+      const hit = findDiagramInObject(box);
+      if (hit) return hit;
     }
     return "";
   }
@@ -3270,7 +3400,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
               ? `${OPTION_LETTERS[chosen] || chosen}. ${userPair.en || userPair.hi || ""}`
               : "Not Attempted";
             const correctAnsLabel = `${OPTION_LETTERS[q.correctIndex] || "A"}. ${rightPair.en || rightPair.hi || ""}`;
-            const imgSrc = safeImgSrc(q.diagram);
+            const imgSrc = extractQuestionDiagram(q);
 
             const maxOpts = Math.max((q.options_en || []).length, (q.options_hi || []).length);
             const optsHtml = Array.from({ length: maxOpts }, (_, oi) => {
@@ -3412,7 +3542,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
   .stmt-line + .stmt-line { margin-top: 0.36rem; }
   .stmt-lead { color: #0b5d6b; font-weight: 800; }
   .q-diagram { margin: 10px 0; text-align: center; }
-  .q-diagram img { max-width: 100%; max-height: 240px; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+  .q-diagram img { max-width: 100%; max-height: 20rem; object-fit: contain; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #ffffff; padding: 0.5rem; margin: 0.75rem auto; display: block; }
   .opts { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
   .opts li {
     display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
@@ -3577,6 +3707,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     OPTION_LETTERS,
     safeFilename,
     safeImgSrc,
+    normalizeDiagramValue,
+    extractQuestionDiagram,
     formatDuration,
     normalizeQuestionOptions,
     resolveOptionPair,
@@ -3681,7 +3813,13 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
   }
 
   function sanitizeQuestionForCloud(q, idx, updatedAt) {
-    let diagram = typeof q.diagram === "string" ? q.diagram : "";
+    const rawDiag =
+      global.CBTExport && typeof global.CBTExport.extractQuestionDiagram === "function"
+        ? global.CBTExport.extractQuestionDiagram(q)
+        : typeof q.diagram === "string"
+        ? q.diagram
+        : "";
+    let diagram = rawDiag || "";
     let diagramOmitted = false;
     if (diagram && byteLen(diagram) > MAX_FIELD_DIAGRAM_BYTES) {
       diagram = "";
@@ -4314,7 +4452,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
 
   const OPTION_LETTERS = window.CBTExport.OPTION_LETTERS;
   const esc = window.CBTCharts.escapeHtml;
-  const safeImgSrc = window.CBTExport.safeImgSrc;
+  const extractQuestionDiagram = window.CBTExport.extractQuestionDiagram;
   const fmtDur = window.CBTExport.formatDuration;
   const normalizeQuestionOptions = window.CBTExport.normalizeQuestionOptions;
   const resolveOptionPair = window.CBTExport.resolveOptionPair;
@@ -4387,27 +4525,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     );
   }
 
-  function normalizeDiagram(rawDiagram) {
-    if (!rawDiagram || typeof rawDiagram !== "string") return "";
-    const trimmed = rawDiagram.trim();
-    if (/^data:image\//i.test(trimmed)) return safeImgSrc(trimmed);
-    if (/^https?:\/\//i.test(trimmed)) return safeImgSrc(trimmed);
-    if (/^<svg[\s>]/i.test(trimmed)) {
-      if (/<script/i.test(trimmed) || /\bon\w+\s*=/i.test(trimmed) || /javascript:/i.test(trimmed)) {
-        return "";
-      }
-      try {
-        const b64 = btoa(unescape(encodeURIComponent(trimmed)));
-        return `data:image/svg+xml;base64,${b64}`;
-      } catch (_e) {
-        return "";
-      }
-    }
-    if (/^[a-zA-Z0-9+/=\s]{40,}$/.test(trimmed)) {
-      return safeImgSrc(`data:image/png;base64,${trimmed.replace(/\s+/g, "")}`);
-    }
-    return "";
-  }
+  /* Diagram extraction & raw Base64 prefixing handled by CBTExport.extractQuestionDiagram */
 
   function resolveCorrectIndex(rawCorrect, optionsEn, optionsHi) {
     if (typeof rawCorrect === "number" && Number.isInteger(rawCorrect)) {
@@ -4511,8 +4629,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         options_en: finalOptsEn,
         options_hi: finalOptsHi,
         correctIndex: resolveCorrectIndex(rawAns, finalOptsEn, finalOptsHi),
-        diagram: normalizeDiagram(item.diagram || item.diagram_base64 || item.image || item.figure || ""),
-        diagramAlt: String(item.diagramAlt || item.diagram_alt || `${item.chapter || "Question"} diagram`),
+        diagram: extractQuestionDiagram(item),
+        diagramAlt: String(item.diagramAlt || item.diagram_alt || item.image_alt || item.figure_alt || item.alt || `${item.chapter || "Question"} diagram`),
         solution_en: String(solEn),
         solution_hi: String(solHi),
         ncertRef: String(item.ncertRef || item.ncert_ref || item.reference || ""),
@@ -4928,7 +5046,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
           m.lastStatus === "wrong"
             ? `<span class="badge badge-err">Wrong (${m.wrongCount || 1}×)</span>`
             : `<span class="badge badge-warn">Unattempted</span>`;
-        const imgSrc = safeImgSrc(q.diagram);
+        const imgSrc = extractQuestionDiagram(q);
         const rightPair = resolveOptionPair((q.options_en || [])[q.correctIndex], (q.options_hi || [])[q.correctIndex]);
         const rightText = `${OPTION_LETTERS[q.correctIndex]}. ${rightPair.en || rightPair.hi || ""}`;
 
@@ -4945,7 +5063,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
           <p class="mistake-stem">${formatStatementHTML(q.question_en)}</p>
           ${
             imgSrc
-              ? `<figure class="q-diagram-fig" style="margin:4px 0;"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}"></figure>`
+              ? `<figure class="q-diagram-fig"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}" tabindex="0" role="button" aria-label="Zoom diagram: ${esc(q.diagramAlt || "Question diagram")}"><figcaption class="zoom-hint">Tap diagram to zoom</figcaption></figure>`
               : ""
           }
           <details class="mistake-sol">
@@ -5090,7 +5208,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
 
     const diagWrap = $("q-diagram-wrap");
     const diagImg = $("q-diagram-img");
-    const validSrc = safeImgSrc(q.diagram);
+    const validSrc = extractQuestionDiagram(q);
     if (validSrc) {
       diagImg.src = validSrc;
       diagImg.alt = q.diagramAlt || "Question diagram";
@@ -5487,7 +5605,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         const badgeText = status === "correct" ? "CORRECT" : status === "wrong" ? "WRONG" : "UNATTEMPTED";
         const markStr =
           status === "correct" ? `+${r.marksCorrect ?? 4}` : status === "wrong" ? `${r.marksWrong ?? -1}` : "0";
-        const imgSrc = safeImgSrc(q.diagram);
+        const imgSrc = extractQuestionDiagram(q);
 
         const maxOpts = Math.max((q.options_en || []).length, (q.options_hi || []).length);
         const optsHtml = Array.from({ length: maxOpts }, (_, oi) => {
@@ -5534,7 +5652,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
           </div>
           ${
             imgSrc
-              ? `<figure class="q-diagram-fig" style="margin:0;"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}"></figure>`
+              ? `<figure class="q-diagram-fig"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}" tabindex="0" role="button" aria-label="Zoom diagram: ${esc(q.diagramAlt || "Question diagram")}"><figcaption class="zoom-hint">Tap diagram to zoom</figcaption></figure>`
               : ""
           }
           <ul class="sol-opts">${optsHtml}</ul>
@@ -5895,6 +6013,26 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     $("report-chapter-filter").addEventListener("change", (e) => {
       state.reportChapter = e.target.value;
       renderReportSolutions();
+    });
+
+    // Tap-to-zoom delegation for diagrams across Live Exam, Solutions, and Mistake Vault
+    const openZoom = (imgEl) => {
+      const dlg = $("dlg-diagram-zoom");
+      const target = $("zoom-diagram-img");
+      if (!dlg || !target || !imgEl || !imgEl.getAttribute("src")) return;
+      target.src = imgEl.getAttribute("src");
+      target.alt = imgEl.getAttribute("alt") || "Zoomed question diagram";
+      dlg.showModal();
+    };
+    document.addEventListener("click", (e) => {
+      const img = e.target.closest && e.target.closest(".q-diagram-fig img");
+      if (img) openZoom(img);
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches(".q-diagram-fig img")) {
+        e.preventDefault();
+        openZoom(e.target);
+      }
     });
   }
 
