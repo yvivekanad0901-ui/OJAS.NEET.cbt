@@ -1054,6 +1054,19 @@ body.exam-mode .site-header {
   border-top: 1px dashed var(--border);
 }
 
+.stmt-line {
+  display: block;
+}
+
+.stmt-line + .stmt-line {
+  margin-top: 0.38rem;
+}
+
+.stmt-lead {
+  color: var(--brand);
+  font-weight: 800;
+}
+
 .q-diagram-fig {
   margin: 12px 0 18px;
   padding: 10px;
@@ -2813,6 +2826,214 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     return "";
   }
 
+  function cleanOptValue(val) {
+    if (val === undefined || val === null) return "";
+    if (typeof val === "string") return val.trim();
+    if (typeof val === "number" || typeof val === "boolean") return String(val);
+    return "";
+  }
+
+  function pickFirstText(obj, keys) {
+    for (const k of keys) {
+      if (Object.prototype.hasOwnProperty.call(obj, k)) {
+        const s = cleanOptValue(obj[k]);
+        if (s !== "") return s;
+      }
+    }
+    return "";
+  }
+
+  function extractOptionEntry(entry) {
+    if (entry === undefined || entry === null) return { en: "", hi: "" };
+    if (typeof entry === "string" || typeof entry === "number" || typeof entry === "boolean") {
+      return { en: cleanOptValue(entry), hi: "" };
+    }
+    if (typeof entry === "object" && !Array.isArray(entry)) {
+      const en = pickFirstText(entry, [
+        "en", "EN", "english",
+        "text_en", "option_en", "opt_en", "content_en", "value_en", "val_en", "label_en",
+        "text", "option", "opt", "content", "value", "val", "answer", "title", "name", "label",
+      ]);
+      const hi = pickFirstText(entry, [
+        "hi", "HI", "hindi",
+        "text_hi", "option_hi", "opt_hi", "content_hi", "value_hi", "val_hi", "label_hi",
+      ]);
+      // Avoid returning pure key letter "A" as the text if another field held text
+      const fallbackEn = en !== "" ? en : hi;
+      return { en: fallbackEn, hi };
+    }
+    return { en: "", hi: "" };
+  }
+
+  function extractMapEntries(mapObj) {
+    if (!mapObj || typeof mapObj !== "object" || Array.isArray(mapObj)) return null;
+    const keys = Object.keys(mapObj);
+    if (!keys.length) return null;
+
+    // Check A/B/C/D/E/F letter map (case-insensitive)
+    const letterMatches = OPTION_LETTERS.filter((L) =>
+      Object.prototype.hasOwnProperty.call(mapObj, L) || Object.prototype.hasOwnProperty.call(mapObj, L.toLowerCase())
+    );
+    if (letterMatches.length >= 2) {
+      return letterMatches.map((L) =>
+        extractOptionEntry(
+          Object.prototype.hasOwnProperty.call(mapObj, L) ? mapObj[L] : mapObj[L.toLowerCase()]
+        )
+      );
+    }
+
+    // Check 1/2/3/4/5/6 numeric map
+    const numKeys = ["1", "2", "3", "4", "5", "6"].filter((n) => Object.prototype.hasOwnProperty.call(mapObj, n));
+    if (numKeys.length >= 2) {
+      return numKeys.map((n) => extractOptionEntry(mapObj[n]));
+    }
+
+    // Check 0/1/2/3 numeric map
+    const zeroKeys = ["0", "1", "2", "3", "4", "5"].filter((n) => Object.prototype.hasOwnProperty.call(mapObj, n));
+    if (zeroKeys.length >= 2) {
+      return zeroKeys.map((n) => extractOptionEntry(mapObj[n]));
+    }
+
+    // Check option_a/opt_a/optionA/optA style map
+    const prefixedGroups = [
+      ["option_a", "option_b", "option_c", "option_d", "option_e"],
+      ["optionA", "optionB", "optionC", "optionD", "optionE"],
+      ["opt_a", "opt_b", "opt_c", "opt_d", "opt_e"],
+      ["optA", "optB", "optC", "optD", "optE"],
+      ["opt_1", "opt_2", "opt_3", "opt_4", "opt_5"],
+      ["opt1", "opt2", "opt3", "opt4", "opt5"],
+    ];
+    for (const grp of prefixedGroups) {
+      const matched = grp.filter((k) => Object.prototype.hasOwnProperty.call(mapObj, k));
+      if (matched.length >= 2) {
+        return matched.map((k) => extractOptionEntry(mapObj[k]));
+      }
+    }
+
+    return null;
+  }
+
+  function parseOptionList(raw) {
+    if (!raw) return { en: [], hi: [] };
+    if (Array.isArray(raw)) {
+      const pairs = raw.map(extractOptionEntry);
+      return { en: pairs.map((p) => p.en), hi: pairs.map((p) => p.hi) };
+    }
+    if (typeof raw === "object") {
+      // Wrapper object { en: [...|{A..}], hi: [...|{A..}] }
+      const enSub = raw.en ?? raw.EN ?? raw.english;
+      const hiSub = raw.hi ?? raw.HI ?? raw.hindi;
+      if (enSub !== undefined || hiSub !== undefined) {
+        const enParsed = enSub !== undefined ? parseOptionList(enSub).en : [];
+        const hiParsed = hiSub !== undefined ? parseOptionList(hiSub).en : [];
+        return { en: enParsed, hi: hiParsed };
+      }
+      const mapped = extractMapEntries(raw);
+      if (mapped) {
+        return { en: mapped.map((p) => p.en), hi: mapped.map((p) => p.hi) };
+      }
+    }
+    return { en: [], hi: [] };
+  }
+
+  function normalizeQuestionOptions(item) {
+    if (!item || typeof item !== "object") {
+      return { options_en: [], options_hi: [] };
+    }
+
+    const fromEnField = parseOptionList(item.options_en ?? item.choices_en ?? item.opts_en);
+    const fromGeneric = parseOptionList(item.options ?? item.choices ?? item.opts);
+    const fromHiField = parseOptionList(item.options_hi ?? item.choices_hi ?? item.opts_hi);
+    const fromTopLevelMap = !fromEnField.en.length && !fromGeneric.en.length ? extractMapEntries(item) : null;
+
+    let en = fromEnField.en.length ? fromEnField.en : fromGeneric.en.length ? fromGeneric.en : fromTopLevelMap ? fromTopLevelMap.map((p) => p.en) : [];
+    let hi = fromHiField.en.length
+      ? fromHiField.en
+      : fromEnField.hi.some(Boolean)
+      ? fromEnField.hi
+      : fromGeneric.hi.some(Boolean)
+      ? fromGeneric.hi
+      : fromTopLevelMap
+      ? fromTopLevelMap.map((p) => p.hi)
+      : [];
+
+    // Ensure neither array has blank slots when the other language has text
+    const maxLen = Math.max(en.length, hi.length);
+    const finalEn = [];
+    const finalHi = [];
+    for (let i = 0; i < maxLen; i++) {
+      const e = cleanOptValue(en[i]);
+      const h = cleanOptValue(hi[i]);
+      finalEn.push(e !== "" ? e : h);
+      finalHi.push(h);
+    }
+
+    return { options_en: finalEn, options_hi: finalHi };
+  }
+
+  function resolveOptionPair(rawOptEn, rawOptHi) {
+    const pEn = extractOptionEntry(rawOptEn);
+    const pHi = extractOptionEntry(rawOptHi);
+    const en = pEn.en !== "" ? pEn.en : pHi.en !== "" ? pHi.en : pHi.hi;
+    const hi = pHi.hi !== "" ? pHi.hi : pEn.hi !== "" ? pEn.hi : pHi.en;
+    return { en, hi };
+  }
+
+  function formatStatementHTML(rawText) {
+    if (rawText === undefined || rawText === null) return "";
+    let s = String(rawText).replace(/\r\n?/g, "\n");
+    // Handle accidentally double-escaped newlines without corrupting LaTeX commands like \neq or \nu
+    s = s.replace(/\\n(?![a-zA-Z])/g, "\n");
+
+    const hasLettersList = /(?:^|[\s:;,.।?!])B\.\s/.test(s);
+
+    const breakBefore = [
+      // Statement I / II / 1 / 2 (EN & HI)
+      /(?<=[^\n])\s+(?=(?:Statement|कथन)\s*[-–—]?\s*\(?(?:I{1,3}|IV|V|[1-5])\)?\s*(?:[:.\-–—]|\s))/gi,
+      // Assertion / Reason (EN & HI)
+      /(?<=[^\n])\s+(?=(?:Assertion|Reason|अभिकथन|दावा|कारण|तर्क)\s*(?:\(\s*[ARअकबर]\s*\)|[:\-–—]))/gi,
+      // List-I / List-II / Column-I / Column-II headers (avoid breaking "Match List-I with List-II:" prose)
+      /(?<=[^\n])(?<!\bwith)(?<!\band)(?<!\bmatch)\s+(?=(?:List|Column|सूची|स्तंभ)\s*[-–—]?\s*\(?(?:I{1,3}|[1-2])\)?\s*[:\-–—])/gi,
+      // "Choose the ..." / "Select the ..." / Hindi equivalent instruction lines
+      /(?<=[^\n])\s+(?=(?:Choose\s+(?:the|from)|Select\s+(?:the|from)|Pick\s+the|सही\s+(?:विकल्प|उत्तर|कथन)|उपयुक्त\s+विकल्प|नीचे\s+दिए\s+गए\s+विकल्पों|दिए\s+गए\s+विकल्पों|उपर्युक्त\s+कथनों\s+में|निम्न(?:लिखित)?\s+में\s+से\s+सही))/gi,
+    ];
+
+    for (const re of breakBefore) {
+      s = s.replace(re, "\n");
+    }
+
+    // Break before A., B., C., D., E. statement items
+    if (hasLettersList) {
+      s = s.replace(/(?<=[^\n])\s+(?=[A-E]\.\s)/g, "\n");
+      // Also attach break right after colon/semicolon/danda if no space separated them
+      s = s.replace(/([:;।?!])\s*(?=[A-E]\.\s)/g, "$1\n");
+    } else {
+      s = s.replace(/([:;।?!])\s+(?=[A-E]\.\s)/g, "$1\n");
+    }
+
+    // Split before Match-list items formatted with colon e.g. "List-I: (a)... List-II:" already handled above
+    const lines = s
+      .split(/\n+/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+
+    if (!lines.length) return "";
+
+    const leadMarkerRe = /^((?:Statement|कथन)\s*[-–—]?\s*\(?(?:I{1,3}|IV|V|[1-5])\)?\s*[:.\-–—]?|(?:Assertion|Reason|अभिकथन|दावा|कारण|तर्क)\s*(?:\(\s*[ARअकबर]\s*\))?\s*[:.\-–—]?|(?:List|Column|सूची|स्तंभ)\s*[-–—]?\s*\(?(?:I{1,3}|[1-2])\)?\s*[:.\-–—]?|[A-E]\.)(\s+.*)?$/i;
+
+    return lines
+      .map((line) => {
+        const escaped = esc(line);
+        const m = escaped.match(leadMarkerRe);
+        if (m) {
+          return `<span class="stmt-line"><strong class="stmt-lead">${m[1]}</strong>${m[2] || ""}</span>`;
+        }
+        return `<span class="stmt-line">${escaped}</span>`;
+      })
+      .join("");
+  }
+
+
   function buildStandaloneReportHTML(attempt) {
     const dateObj = new Date(attempt.submittedAt || Date.now());
     const dateStr = dateObj.toLocaleString("en-IN", {
@@ -2870,15 +3091,19 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
             const badgeClass = status === "wrong" ? "pill-wrong" : "pill-skip";
             const badgeText = status === "wrong" ? "WRONG" : "UNATTEMPTED";
             const markText = status === "wrong" ? `${attempt.marksWrong ?? -1}` : "0";
+            const userPair = hasChosen ? resolveOptionPair((q.options_en || [])[chosen], (q.options_hi || [])[chosen]) : null;
+            const rightPair = resolveOptionPair((q.options_en || [])[q.correctIndex], (q.options_hi || [])[q.correctIndex]);
             const userAnsLabel = hasChosen
-              ? `${OPTION_LETTERS[chosen] || chosen}. ${(q.options_en || [])[chosen] || ""}`
+              ? `${OPTION_LETTERS[chosen] || chosen}. ${userPair.en || userPair.hi || ""}`
               : "Not Attempted";
-            const correctAnsLabel = `${OPTION_LETTERS[q.correctIndex] || "A"}. ${(q.options_en || [])[q.correctIndex] || ""}`;
+            const correctAnsLabel = `${OPTION_LETTERS[q.correctIndex] || "A"}. ${rightPair.en || rightPair.hi || ""}`;
             const imgSrc = safeImgSrc(q.diagram);
 
-            const optsHtml = (q.options_en || [])
-              .map((optEn, oi) => {
-                const optHi = (q.options_hi || [])[oi];
+            const maxOpts = Math.max((q.options_en || []).length, (q.options_hi || []).length);
+            const optsHtml = Array.from({ length: maxOpts }, (_, oi) => {
+                const pair = resolveOptionPair((q.options_en || [])[oi], (q.options_hi || [])[oi]);
+                const optEn = pair.en;
+                const optHi = pair.hi;
                 const isRight = oi === q.correctIndex;
                 const isPicked = hasChosen && oi === chosen;
                 const cls = isRight ? "opt-right" : isPicked ? "opt-picked-wrong" : "";
@@ -2890,8 +3115,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
                 return `<li class="${cls}">
                   <span class="opt-letter">${OPTION_LETTERS[oi]}</span>
                   <div class="opt-text">
-                    <div>${esc(optEn)}</div>
-                    ${optHi && optHi !== optEn ? `<div class="hi">${esc(optHi)}</div>` : ""}
+                    <div>${esc(optEn || optHi)}</div>
+                    ${optHi && optHi !== optEn ? `<div class="hi" lang="hi">${esc(optHi)}</div>` : ""}
                   </div>
                   ${tag}
                 </li>`;
@@ -2914,8 +3139,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
           </div>
         </div>
         <div class="q-stem">
-          <p class="en">${esc(q.question_en)}</p>
-          ${q.question_hi && q.question_hi !== q.question_en ? `<p class="hi" lang="hi">${esc(q.question_hi)}</p>` : ""}
+          <p class="en">${formatStatementHTML(q.question_en)}</p>
+          ${q.question_hi && q.question_hi !== q.question_en ? `<p class="hi" lang="hi">${formatStatementHTML(q.question_hi)}</p>` : ""}
         </div>
         ${
           imgSrc
@@ -3010,6 +3235,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
   .chip, .chip-quad { background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
   .q-stem p { margin: 0 0 8px; font-size: 0.96rem; }
   .hi { color: #334155; font-size: 0.92rem; }
+  .stmt-line { display: block; }
+  .stmt-line + .stmt-line { margin-top: 0.36rem; }
+  .stmt-lead { color: #0b5d6b; font-weight: 800; }
   .q-diagram { margin: 10px 0; text-align: center; }
   .q-diagram img { max-width: 100%; max-height: 240px; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
   .opts { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
@@ -3177,6 +3405,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     safeFilename,
     safeImgSrc,
     formatDuration,
+    normalizeQuestionOptions,
+    resolveOptionPair,
+    formatStatementHTML,
     buildStandaloneReportHTML,
     buildReportFilename,
     downloadReportCardHTML,
@@ -3198,6 +3429,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
   const esc = window.CBTCharts.escapeHtml;
   const safeImgSrc = window.CBTExport.safeImgSrc;
   const fmtDur = window.CBTExport.formatDuration;
+  const normalizeQuestionOptions = window.CBTExport.normalizeQuestionOptions;
+  const resolveOptionPair = window.CBTExport.resolveOptionPair;
+  const formatStatementHTML = window.CBTExport.formatStatementHTML;
 
   const state = {
     view: "dashboard", // dashboard | exam | report
@@ -3288,31 +3522,35 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     return "";
   }
 
-  function normalizeOptions(rawOpts) {
-    if (Array.isArray(rawOpts)) {
-      return rawOpts.map((o) => (typeof o === "object" && o !== null ? String(o.text ?? o.label ?? "") : String(o)));
-    }
-    if (rawOpts && typeof rawOpts === "object") {
-      return OPTION_LETTERS.filter((k) => rawOpts[k] !== undefined || rawOpts[k.toLowerCase()] !== undefined).map((k) =>
-        String(rawOpts[k] !== undefined ? rawOpts[k] : rawOpts[k.toLowerCase()])
-      );
-    }
-    return [];
-  }
-
-  function resolveCorrectIndex(rawCorrect, optionsEn) {
+  function resolveCorrectIndex(rawCorrect, optionsEn, optionsHi) {
     if (typeof rawCorrect === "number" && Number.isInteger(rawCorrect)) {
       if (rawCorrect >= 0 && rawCorrect < optionsEn.length) return rawCorrect;
       if (rawCorrect >= 1 && rawCorrect <= optionsEn.length) return rawCorrect - 1;
     }
     if (typeof rawCorrect === "string") {
       const clean = rawCorrect.trim();
-      const letterIdx = OPTION_LETTERS.indexOf(clean.toUpperCase());
+      const stripped = clean.replace(/^[([\s]+|[)\].\s]+$/g, "").toUpperCase();
+      const letterIdx = OPTION_LETTERS.indexOf(stripped);
       if (letterIdx >= 0 && letterIdx < optionsEn.length) return letterIdx;
-      const num = parseInt(clean, 10);
-      if (!Number.isNaN(num) && num >= 1 && num <= optionsEn.length) return num - 1;
-      const matchIdx = optionsEn.findIndex((o) => o.trim().toLowerCase() === clean.toLowerCase());
+      const optPrefixed = stripped.match(/^(?:OPT|OPTION)[\s_:-]*([A-F1-6])$/);
+      if (optPrefixed) {
+        const tok = optPrefixed[1];
+        const li = OPTION_LETTERS.indexOf(tok);
+        if (li >= 0 && li < optionsEn.length) return li;
+        const ni = parseInt(tok, 10);
+        if (!Number.isNaN(ni) && ni >= 1 && ni <= optionsEn.length) return ni - 1;
+      }
+      if (/^[0-9]+$/.test(stripped)) {
+        const num = parseInt(stripped, 10);
+        if (num >= 1 && num <= optionsEn.length) return num - 1;
+        if (num === 0 && optionsEn.length > 0) return 0;
+      }
+      const matchIdx = optionsEn.findIndex((o) => String(o).trim().toLowerCase() === clean.toLowerCase());
       if (matchIdx >= 0) return matchIdx;
+      if (Array.isArray(optionsHi)) {
+        const hiIdx = optionsHi.findIndex((o) => o && String(o).trim().toLowerCase() === clean.toLowerCase());
+        if (hiIdx >= 0) return hiIdx;
+      }
     }
     return 0;
   }
@@ -3334,26 +3572,47 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
       Math.max(5, Math.ceil(list.length * 1.2));
 
     const questions = list.map((item, idx) => {
-      const optsEn = normalizeOptions(item.options_en || item.options || item.choices);
-      const optsHi = normalizeOptions(item.options_hi || []);
-      const finalOptsEn = optsEn.length >= 2 ? optsEn : ["Option A", "Option B", "Option C", "Option D"];
-      const rawAns = item.correctIndex ?? item.correct_index ?? item.correct ?? item.answer ?? item.ans ?? 0;
+      const parsedOpts = normalizeQuestionOptions(item);
+      const finalOptsEn = parsedOpts.options_en.length >= 2
+        ? parsedOpts.options_en
+        : ["Option A", "Option B", "Option C", "Option D"];
+      const finalOptsHi = parsedOpts.options_hi.length === finalOptsEn.length
+        ? parsedOpts.options_hi
+        : finalOptsEn.map((_, i) => parsedOpts.options_hi[i] || "");
+      const rawAns = item.correctIndex ?? item.correct_index ?? item.correctOption ?? item.correct_option ?? item.correct ?? item.answer ?? item.ans ?? 0;
+      const qObj = typeof item.question === "object" && item.question !== null ? item.question : null;
+      const stemObj = typeof item.stem === "object" && item.stem !== null ? item.stem : null;
       const qEn =
         item.question_en ||
-        item.question ||
+        (qObj ? qObj.en || qObj.text || "" : item.question) ||
         item.stem_en ||
-        item.stem ||
+        (stemObj ? stemObj.en || stemObj.text || "" : item.stem) ||
+        item.text_en ||
         item.text ||
         (item.prompt && (item.prompt.en || item.prompt)) ||
         `Question ${idx + 1}`;
-      const qHi = item.question_hi || item.hindi || item.stem_hi || (item.prompt && item.prompt.hi) || "";
+      const qHi =
+        item.question_hi ||
+        (qObj ? qObj.hi || qObj.hindi || "" : "") ||
+        item.hindi ||
+        item.stem_hi ||
+        (stemObj ? stemObj.hi || "" : "") ||
+        item.text_hi ||
+        (item.prompt && item.prompt.hi) ||
+        "";
       const solObj = typeof item.solution === "object" && item.solution !== null ? item.solution : null;
+      const expObj = typeof item.explanation === "object" && item.explanation !== null ? item.explanation : null;
       const solEn =
         item.solution_en ||
         item.explanation_en ||
-        item.explanation ||
-        (solObj ? solObj.en || solObj.text || "" : typeof item.solution === "string" ? item.solution : "");
-      const solHi = item.solution_hi || item.explanation_hi || (solObj ? solObj.hi || "" : "");
+        (expObj ? expObj.en || expObj.text || "" : item.explanation) ||
+        (solObj ? solObj.en || solObj.text || "" : typeof item.solution === "string" ? item.solution : "") ||
+        "";
+      const solHi =
+        item.solution_hi ||
+        item.explanation_hi ||
+        (expObj ? expObj.hi || "" : "") ||
+        (solObj ? solObj.hi || "" : "");
 
       return {
         id: String(item.id || `Q${idx + 1}`),
@@ -3363,8 +3622,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
         question_en: String(qEn),
         question_hi: String(qHi),
         options_en: finalOptsEn,
-        options_hi: optsHi.length === finalOptsEn.length ? optsHi : finalOptsEn.map(() => ""),
-        correctIndex: resolveCorrectIndex(rawAns, finalOptsEn),
+        options_hi: finalOptsHi,
+        correctIndex: resolveCorrectIndex(rawAns, finalOptsEn, finalOptsHi),
         diagram: normalizeDiagram(item.diagram || item.diagram_base64 || item.image || item.figure || ""),
         diagramAlt: String(item.diagramAlt || item.diagram_alt || `${item.chapter || "Question"} diagram`),
         solution_en: String(solEn),
@@ -3777,7 +4036,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
             ? `<span class="badge badge-err">Wrong (${m.wrongCount || 1}×)</span>`
             : `<span class="badge badge-warn">Unattempted</span>`;
         const imgSrc = safeImgSrc(q.diagram);
-        const rightText = `${OPTION_LETTERS[q.correctIndex]}. ${(q.options_en || [])[q.correctIndex] || ""}`;
+        const rightPair = resolveOptionPair((q.options_en || [])[q.correctIndex], (q.options_hi || [])[q.correctIndex]);
+        const rightText = `${OPTION_LETTERS[q.correctIndex]}. ${rightPair.en || rightPair.hi || ""}`;
 
         return `
         <article class="mistake-card">
@@ -3789,7 +4049,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
             </div>
             <button type="button" class="btn btn-ghost btn-sm" data-resolve-mistake="${esc(m.vaultKey)}">Mark Mastered</button>
           </div>
-          <p class="mistake-stem">${esc(q.question_en)}</p>
+          <p class="mistake-stem">${formatStatementHTML(q.question_en)}</p>
           ${
             imgSrc
               ? `<figure class="q-diagram-fig" style="margin:4px 0;"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}"></figure>`
@@ -3929,9 +4189,9 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     const showEn = state.language === "en" || state.language === "both" || !q.question_hi;
     const showHi = (state.language === "hi" || state.language === "both") && Boolean(q.question_hi);
 
-    $("q-stem-en").textContent = q.question_en;
+    $("q-stem-en").innerHTML = formatStatementHTML(q.question_en);
     $("q-stem-en").hidden = !showEn;
-    $("q-stem-hi").textContent = q.question_hi || "";
+    $("q-stem-hi").innerHTML = formatStatementHTML(q.question_hi || "");
     $("q-stem-hi").hidden = !showHi;
 
     const diagWrap = $("q-diagram-wrap");
@@ -3948,13 +4208,15 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
 
     const chosen = ex.responses[q.id];
     const group = $("q-options-group");
-    const optsHtml = (q.options_en || [])
-      .map((optEn, oi) => {
-        const optHi = (q.options_hi || [])[oi];
+    const maxOpts = Math.max((q.options_en || []).length, (q.options_hi || []).length);
+    const optsHtml = Array.from({ length: maxOpts }, (_, oi) => {
+        const pair = resolveOptionPair((q.options_en || [])[oi], (q.options_hi || [])[oi]);
+        const optEn = pair.en;
+        const optHi = pair.hi;
         const checked = chosen === oi ? "checked" : "";
         const hiLine =
           showHi && optHi && optHi !== optEn ? `<span class="opt-hi" lang="hi">${esc(optHi)}</span>` : "";
-        const enLine = showEn || !optHi ? `<span>${esc(optEn)}</span>` : "";
+        const enLine = showEn || !optHi ? `<span>${esc(optEn || optHi)}</span>` : "";
         return `
         <label class="option-label">
           <input type="radio" name="active-q-option" value="${oi}" ${checked}>
@@ -4332,9 +4594,11 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
           status === "correct" ? `+${r.marksCorrect ?? 4}` : status === "wrong" ? `${r.marksWrong ?? -1}` : "0";
         const imgSrc = safeImgSrc(q.diagram);
 
-        const optsHtml = (q.options_en || [])
-          .map((optEn, oi) => {
-            const optHi = (q.options_hi || [])[oi];
+        const maxOpts = Math.max((q.options_en || []).length, (q.options_hi || []).length);
+        const optsHtml = Array.from({ length: maxOpts }, (_, oi) => {
+            const pair = resolveOptionPair((q.options_en || [])[oi], (q.options_hi || [])[oi]);
+            const optEn = pair.en;
+            const optHi = pair.hi;
             const isRight = oi === q.correctIndex;
             const isUserWrong = hasChosen && oi === chosen && !isRight;
             const cls = isRight ? "is-correct" : isUserWrong ? "is-user-wrong" : "";
@@ -4346,7 +4610,7 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
             return `<li class="${cls}">
               <span class="opt-key">${OPTION_LETTERS[oi]}</span>
               <div style="flex:1;">
-                <div>${esc(optEn)}</div>
+                <div>${esc(optEn || optHi)}</div>
                 ${optHi && optHi !== optEn ? `<div class="opt-hi" lang="hi">${esc(optHi)}</div>` : ""}
               </div>
               ${tag}
@@ -4370,8 +4634,8 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
             </div>
           </div>
           <div class="q-stem-block" style="margin-bottom:0;">
-            <p class="q-stem-en">${esc(q.question_en)}</p>
-            ${q.question_hi && q.question_hi !== q.question_en ? `<p class="q-stem-hi" lang="hi">${esc(q.question_hi)}</p>` : ""}
+            <p class="q-stem-en">${formatStatementHTML(q.question_en)}</p>
+            ${q.question_hi && q.question_hi !== q.question_en ? `<p class="q-stem-hi" lang="hi">${formatStatementHTML(q.question_hi)}</p>` : ""}
           </div>
           ${
             imgSrc
