@@ -7,6 +7,19 @@
   <meta name="description" content="Persistent NEET CBT Portal with IndexedDB history, Mistake Vault, bilingual solutions, and downloadable standalone HTML report cards.">
   <title>NEET CBT Portal — Persistent Practice &amp; Analytics</title>
   <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22NEET%20CBT%20Portal%22%2C%22short_name%22%3A%22NEET%20CBT%22%2C%22description%22%3A%22Offline-capable%20persistent%20NEET%20CBT%20practice%20portal%20with%20IndexedDB%20history%2C%20Mistake%20Vault%2C%20and%20standalone%20HTML%20report%20downloads.%22%2C%22start_url%22%3A%22./index.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f9%22%2C%22theme_color%22%3A%22%230b5d6b%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20128%20128%27%253E%253Crect%20width%3D%27128%27%20height%3D%27128%27%20rx%3D%2728%27%20fill%3D%27%25230b5d6b%27/%253E%253Cpath%20d%3D%27M32%2038h64v12H32zm0%2022h64v10H32zm0%2022h40v10H32z%27%20fill%3D%27%2523ffffff%27/%253E%253Ccircle%20cx%3D%2788%27%20cy%3D%2787%27%20r%3D%2716%27%20fill%3D%27%252310b981%27/%253E%253Cpath%20d%3D%27M80%2087l5%205%2011-11%27%20fill%3D%27none%27%20stroke%3D%27%2523ffffff%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image/svg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+  <script>
+    (function () {
+      try {
+        var t = window.localStorage.getItem("neet_cbt_theme");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", t === "dark" ? "#182028" : "#0b5d6b");
+      } catch (_e) {}
+    })();
+  </script>
   <style>
 /* NEET CBT Portal — Coaching-Grade Responsive Design System
  * Pure Vanilla CSS · Light Academic Palette · Container Queries · Print-Ready
@@ -61,6 +74,122 @@
   --font-sans: system-ui, -apple-system, 'Noto Sans Devanagari', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Dark Mode Theme Tokens ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1419;
+  --surface: #182028;
+  --surface-subtle: #1e2833;
+  --surface-muted: #24303d;
+  --border: #2c3a49;
+  --border-strong: #3b4c5f;
+
+  --ink: #eef2f6;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --brand: #2ca8ba;
+  --brand-hover: #38bcd0;
+  --brand-soft: rgba(44, 168, 186, 0.16);
+  --brand-ring: rgba(44, 168, 186, 0.35);
+
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, 0.15);
+  --ok-border: rgba(52, 211, 153, 0.38);
+
+  --err: #f87171;
+  --err-soft: rgba(239, 68, 68, 0.16);
+  --err-border: rgba(248, 113, 113, 0.4);
+
+  --warn: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.15);
+  --warn-border: rgba(251, 191, 36, 0.38);
+
+  --review: #a78bfa;
+  --review-soft: rgba(167, 139, 250, 0.16);
+
+  --info: #60a5fa;
+  --info-soft: rgba(59, 130, 246, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32), 0 6px 18px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .btn-primary {
+  background: #0e7484;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background: #108597;
+}
+:root[data-theme="dark"] .btn-danger:hover {
+  background: rgba(239, 68, 68, 0.26);
+}
+:root[data-theme="dark"] .btn-google {
+  background: #24303d;
+  color: #eef2f6;
+  border-color: #3b4c5f;
+}
+:root[data-theme="dark"] .btn-google:hover {
+  background: #2d3c4c;
+}
+:root[data-theme="dark"] .origin-banner {
+  background: #2f2409;
+  border-bottom-color: #6b4c0c;
+  color: #fde68a;
+}
+:root[data-theme="dark"] .origin-banner-close {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+:root[data-theme="dark"] .origin-banner-close:hover {
+  background: rgba(245, 158, 11, 0.25);
+}
+:root[data-theme="dark"] .exam-actionbar {
+  background: rgba(24, 32, 40, 0.96);
+}
+:root[data-theme="dark"] .sol-box {
+  background: #152532;
+  border-left-color: var(--brand);
+}
+:root[data-theme="dark"] .mistake-sol-body {
+  background: #152532;
+}
+:root[data-theme="dark"] .toast {
+  background: #eef2f6;
+  color: #0f172a;
+}
+:root[data-theme="dark"] .toast.error {
+  background: #ef4444;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .toast.success {
+  background: #059669;
+  color: #ffffff;
+}
+/* Keep diagrams, graphs, and zoom frames on crisp white background in Dark Mode */
+:root[data-theme="dark"] .q-diagram-fig img,
+:root[data-theme="dark"] .zoom-img-wrap {
+  background: #ffffff;
+  border-color: #475569;
+}
+:root[data-theme="dark"] .chart-svg-wrap {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+:root[data-theme="dark"] .chip-btn[aria-pressed="true"] {
+  background: #0e7484;
+  border-color: #0e7484;
+  color: #ffffff;
+}
+
 @media (pointer: coarse) {
   :root {
     --target-size: 44px;
@@ -72,7 +201,7 @@
 }
 
 html {
-  scroll-padding-top: calc(var(--header-h) + 1rem);
+  scroll-padding-top: 1rem;
   scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -185,19 +314,13 @@ button, input, select, textarea {
   background: #fde68a;
 }
 
-/* ---------- App Header ---------- */
+/* ---------- App Header (Slim Non-Sticky Single Row) ---------- */
 .site-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 50;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
-}
-
-body.exam-mode .site-header {
-  position: static;
+  padding: 8px max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
 }
 
 .header-inner {
@@ -206,26 +329,28 @@ body.exam-mode .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-block-size: 46px;
+  gap: 10px;
+  min-block-size: 40px;
+  max-block-size: 48px;
 }
 
 .brand-mark {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
   text-align: left;
   min-inline-size: 0;
+  min-block-size: 36px;
 }
 
 .brand-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: var(--brand);
   color: #fff;
   display: grid;
@@ -234,82 +359,219 @@ body.exam-mode .site-header {
   box-shadow: var(--shadow-xs);
 }
 
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  min-inline-size: 0;
-}
-
 .brand-title {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
   white-space: nowrap;
-}
-
-.brand-sub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.status-dot.warn {
-  background: var(--warn);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  flex-shrink: 0;
 }
 
-.cloud-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  max-width: 1120px;
-  margin: 6px auto 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
-  justify-content: space-between;
+.header-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.sync-group {
+.header-icon-btn:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* Profile Avatar Button + Anchored Dropdown */
+.profile-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+}
+
+.profile-avatar-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.profile-avatar-btn:hover,
+.profile-avatar-btn[aria-expanded="true"] {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.profile-btn-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.profile-btn-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-sync-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: #94a3b8; /* offline = grey */
+}
+
+.profile-sync-dot.synced {
+  background: #10b981; /* synced = green */
+}
+
+.profile-sync-dot.syncing {
+  background: #f59e0b; /* syncing = amber */
+  animation: syncPulse 1s ease-in-out infinite;
+}
+
+.profile-sync-dot.offline {
+  background: #94a3b8;
+}
+
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(276px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  z-index: 80;
+}
+
+.dd-section {
+  display: grid;
+  gap: 9px;
+}
+
+.dd-heading {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.dd-sub {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.dd-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dd-user-meta {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.dd-user-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd-user-email {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sync-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: var(--surface-muted);
   color: var(--ink-secondary);
   border: 1px solid var(--border);
-  white-space: nowrap;
+  width: fit-content;
 }
 
 .sync-pill .sync-dot {
@@ -327,83 +589,97 @@ body.exam-mode .site-header {
 }
 
 .sync-pill.synced .sync-dot {
-  background: var(--ok);
+  background: #10b981;
 }
 
 .sync-pill.syncing {
-  background: var(--brand-soft);
-  color: var(--brand);
-  border-color: rgba(11, 93, 107, 0.25);
-}
-
-.sync-pill.syncing .sync-dot {
-  background: var(--brand);
-  animation: syncPulse 1s ease-in-out infinite;
-}
-
-.sync-pill.offline {
   background: var(--warn-soft);
   color: var(--warn);
   border-color: var(--warn-border);
 }
 
+.sync-pill.syncing .sync-dot {
+  background: #f59e0b;
+  animation: syncPulse 1s ease-in-out infinite;
+}
+
+.sync-pill.offline {
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border-color: var(--border);
+}
+
 .sync-pill.offline .sync-dot {
-  background: var(--warn);
+  background: #94a3b8;
 }
 
-@keyframes syncPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
+.dd-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0;
 }
 
-.user-badge {
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.theme-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 9px 2px 3px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-strong);
-  font-size: 0.78rem;
+  gap: 8px;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--ink);
-  max-width: 190px;
 }
 
-.user-avatar {
-  width: 24px;
+.theme-switch {
+  position: relative;
+  width: 44px;
   height: 24px;
-  border-radius: 50%;
-  background: var(--brand);
-  color: #fff;
-  display: inline-grid;
-  place-items: center;
-  font-size: 0.72rem;
-  font-weight: 800;
-  overflow: hidden;
+  min-inline-size: 44px;
+  min-block-size: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
   flex-shrink: 0;
 }
 
-.user-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.theme-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s ease;
 }
 
-.user-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.theme-switch[aria-checked="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.theme-switch[aria-checked="true"]::after {
+  transform: translateX(20px);
 }
 
 .btn-google {
   background: #ffffff;
   color: #0f172a;
   border: 1px solid var(--border-strong);
-  font-size: 0.8rem;
-  padding: 5px 11px;
-  min-block-size: 32px;
+  font-size: 0.85rem;
+  padding: 8px 12px;
+  width: 100%;
 }
 
 .btn-google:hover {
@@ -412,15 +688,31 @@ body.exam-mode .site-header {
 }
 
 .btn-xs {
-  font-size: 0.76rem;
-  padding: 4px 9px;
-  min-block-size: 30px;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  min-block-size: 34px;
 }
 
-@media (max-width: 600px) {
-  .btn-google, .btn-xs {
-    min-block-size: 36px;
-  }
+.dd-db-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot.warn {
+  background: var(--warn);
 }
 
 /* ---------- Buttons ---------- */
@@ -1383,7 +1675,7 @@ dialog.dialog-zoom:modal {
 @media (min-width: 900px) {
   .palette-aside {
     position: sticky;
-    top: calc(var(--header-h) + 16px);
+    top: 16px;
   }
 }
 
@@ -2069,55 +2361,83 @@ dialog::backdrop {
     </div>
   </div>
 
-  <!-- Compact Sticky Header -->
+    <!-- Slim Single-Row Non-Sticky Header -->
   <header class="site-header">
     <div class="header-inner">
       <button type="button" id="brand-home-btn" class="brand-mark" aria-label="Go to NEET CBT Portal Home">
         <span class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
           </svg>
         </span>
-        <span class="brand-copy">
-          <span class="brand-title">NEET CBT Portal</span>
-          <span class="brand-sub"><span id="db-dot" class="status-dot" aria-hidden="true"></span><span id="db-status-label">Initializing IndexedDB…</span></span>
-        </span>
+        <span class="brand-title">NEET CBT Portal</span>
       </button>
 
       <div class="header-actions">
-        <button type="button" id="header-import-btn" class="btn btn-soft btn-sm" aria-label="Import Test">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          <span class="hide-xs">Import Test</span>
+        <button type="button" id="header-import-btn" class="header-icon-btn" aria-label="Import Test JSON" title="Import Test JSON">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button type="button" id="header-backup-btn" class="btn btn-secondary btn-sm" aria-label="Backup and Restore Data">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hide-xs">Backup / Restore</span>
+        <button type="button" id="header-backup-btn" class="header-icon-btn" aria-label="Backup and Restore Data" title="Backup / Restore">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
-      </div>
-    </div>
-    <div class="cloud-bar" aria-label="Cloud account and sync controls">
-      <div class="sync-group">
-        <span id="cloud-sync-pill" class="sync-pill offline" role="status" aria-live="polite" title="Offline — local IndexedDB active">
-          <span class="sync-dot" aria-hidden="true"></span>
-          <span id="cloud-sync-text">Offline</span>
-        </span>
-        <button type="button" id="btn-sync-now" class="btn btn-soft btn-xs" hidden>Sync Now</button>
-      </div>
-      <div class="sync-group">
-        <button type="button" id="btn-google-signin" class="btn btn-google">
-          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.1A12 12 0 0 0 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.27a12 12 0 0 0 0 10.8l4.01-3.1z"/>
-            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.6l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/>
-          </svg>
-          Sign in with Google
-        </button>
-        <div id="cloud-user-badge" class="user-badge" hidden>
-          <span id="cloud-user-avatar" class="user-avatar" aria-hidden="true">S</span>
-          <span id="cloud-user-name" class="user-name">Student</span>
+
+        <div id="profile-wrap" class="profile-wrap">
+          <button type="button" id="profile-menu-btn" class="profile-avatar-btn" aria-label="Account and settings menu" aria-haspopup="true" aria-expanded="false" aria-controls="profile-dropdown">
+            <span id="profile-btn-face" class="profile-btn-face">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/></svg>
+            </span>
+            <span id="profile-sync-dot" class="profile-sync-dot offline" aria-hidden="true" title="Offline"></span>
+          </button>
+
+          <div id="profile-dropdown" class="profile-dropdown" hidden>
+            <!-- Signed-out view ONLY -->
+            <div id="dropdown-signed-out" class="dd-section">
+              <p class="dd-heading">Cloud Sync</p>
+              <p class="dd-sub">Sign in to sync tests, reports, and Mistake Vault across devices.</p>
+              <button type="button" id="btn-google-signin" class="btn btn-google">
+                <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.1A12 12 0 0 0 12 24z"/>
+                  <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.27a12 12 0 0 0 0 10.8l4.01-3.1z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.6l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/>
+                </svg>
+                Sign in with Google
+              </button>
+            </div>
+
+            <!-- Signed-in view ONLY -->
+            <div id="dropdown-signed-in" class="dd-section" hidden>
+              <div class="dd-profile-row">
+                <span id="cloud-user-avatar" class="user-avatar" aria-hidden="true">S</span>
+                <div class="dd-user-meta">
+                  <div id="cloud-user-name" class="dd-user-name">Student</div>
+                  <div id="cloud-user-email" class="dd-user-email"></div>
+                </div>
+              </div>
+              <span id="cloud-sync-pill" class="sync-pill offline" role="status" aria-live="polite">
+                <span class="sync-dot" aria-hidden="true"></span>
+                <span id="cloud-sync-text">Offline</span>
+              </span>
+              <button type="button" id="btn-sync-now" class="btn btn-soft btn-xs" style="width:100%;">Sync Now</button>
+            </div>
+
+            <div class="dd-divider"></div>
+
+            <!-- Shared Dark Mode Toggle -->
+            <div class="theme-row">
+              <span id="theme-mode-label" class="theme-label">Dark Mode</span>
+              <button type="button" id="btn-theme-toggle" class="theme-switch" role="switch" aria-checked="false" aria-labelledby="theme-mode-label"></button>
+            </div>
+
+            <!-- Sign out (hidden when signed out) -->
+            <button type="button" id="btn-google-signout" class="btn btn-danger btn-xs" style="width:100%;" hidden>Sign out</button>
+
+            <div class="dd-db-meta">
+              <span id="db-dot" class="status-dot" aria-hidden="true"></span>
+              <span id="db-status-label">Initializing IndexedDB…</span>
+            </div>
+          </div>
         </div>
-        <button type="button" id="btn-google-signout" class="btn btn-ghost btn-xs" hidden>Sign out</button>
       </div>
     </div>
   </header>
@@ -6043,73 +6363,152 @@ window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Moc
     }
   }
 
+  const USER_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/></svg>';
+  const THEME_STORAGE_KEY = "neet_cbt_theme";
+
+  function applyTheme(theme) {
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", next === "dark" ? "#182028" : "#0b5d6b");
+    const sw = $("btn-theme-toggle");
+    if (sw) sw.setAttribute("aria-checked", String(next === "dark"));
+    const lbl = $("theme-mode-label");
+    if (lbl) lbl.textContent = next === "dark" ? "Dark Mode" : "Light Mode";
+  }
+
+  function initThemeUI() {
+    let saved = null;
+    try { saved = window.localStorage.getItem(THEME_STORAGE_KEY); } catch (_e) {}
+    const prefersDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const initial = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+    applyTheme(initial);
+
+    const sw = $("btn-theme-toggle");
+    if (sw) {
+      sw.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { window.localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_e) {}
+      });
+    }
+  }
+
+  function setDropdownOpen(open) {
+    const btn = $("profile-menu-btn");
+    const dd = $("profile-dropdown");
+    if (!btn || !dd) return;
+    dd.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+
   function renderAuthUI(user) {
-    const signInBtn = $("btn-google-signin");
-    const userBadge = $("cloud-user-badge");
+    const outSec = $("dropdown-signed-out");
+    const inSec = $("dropdown-signed-in");
+    const signOutBtn = $("btn-google-signout");
+    const btnFace = $("profile-btn-face");
     const avatar = $("cloud-user-avatar");
     const nameEl = $("cloud-user-name");
-    const signOutBtn = $("btn-google-signout");
-    const syncNowBtn = $("btn-sync-now");
-    if (!signInBtn || !userBadge) return;
+    const emailEl = $("cloud-user-email");
+    if (!outSec || !inSec) return;
 
     if (user) {
-      signInBtn.hidden = true;
-      userBadge.hidden = false;
+      outSec.hidden = true;
+      inSec.hidden = false;
       if (signOutBtn) signOutBtn.hidden = false;
-      if (syncNowBtn) syncNowBtn.hidden = false;
 
       const label = user.displayName || user.email || "Student";
       const first = label.split(/\s+|@/)[0];
-      nameEl.textContent = first;
-      userBadge.title = user.email || label;
+      const initial = first.slice(0, 1).toUpperCase() || "S";
+      if (nameEl) nameEl.textContent = label;
+      if (emailEl) emailEl.textContent = user.email || "";
 
-      if (user.photoURL) {
-        avatar.innerHTML = `<img src="${esc(user.photoURL)}" alt="">`;
-        const img = avatar.querySelector("img");
-        if (img) {
-          img.addEventListener("error", () => {
-            avatar.textContent = first.slice(0, 1).toUpperCase();
-          }, { once: true });
+      const applyAvatar = (el) => {
+        if (!el) return;
+        if (user.photoURL) {
+          el.innerHTML = `<img src="${esc(user.photoURL)}" alt="">`;
+          const img = el.querySelector("img");
+          if (img) {
+            img.addEventListener("error", () => { el.textContent = initial; }, { once: true });
+          }
+        } else {
+          el.textContent = initial;
         }
-      } else {
-        avatar.textContent = first.slice(0, 1).toUpperCase();
-      }
+      };
+      applyAvatar(avatar);
+      applyAvatar(btnFace);
     } else {
-      signInBtn.hidden = false;
-      userBadge.hidden = true;
+      outSec.hidden = false;
+      inSec.hidden = true;
       if (signOutBtn) signOutBtn.hidden = true;
-      if (syncNowBtn) syncNowBtn.hidden = true;
+      if (btnFace) btnFace.innerHTML = USER_ICON_SVG;
     }
   }
 
   function renderSyncPill(info) {
     const pill = $("cloud-sync-pill");
     const text = $("cloud-sync-text");
-    if (!pill || !text) return;
+    const cornerDot = $("profile-sync-dot");
     const st = info && info.status ? info.status : "offline";
+
+    if (cornerDot) {
+      cornerDot.classList.remove("synced", "syncing", "offline");
+      cornerDot.classList.add(st);
+      cornerDot.title = st === "synced" ? "Synced" : st === "syncing" ? "Syncing…" : ((info && info.detail) || "Offline");
+    }
+    if (!pill || !text) return;
     pill.classList.remove("synced", "syncing", "offline");
     pill.classList.add(st);
     if (st === "synced") {
       text.textContent = "Synced";
+      pill.title = "All data synced to Firestore";
     } else if (st === "syncing") {
       text.textContent = "Syncing…";
+      pill.title = "Syncing with Firestore…";
     } else {
-      text.textContent = info && info.detail && info.detail.includes("No internet") ? "Offline" : "Offline";
+      text.textContent = "Offline";
       pill.title = (info && info.detail) || "Offline — local IndexedDB active";
     }
   }
 
   function bindCloudEvents() {
+    initThemeUI();
+    renderAuthUI(null); // Enforce clean signed-out initial state before auth resolves
+
+    const menuBtn = $("profile-menu-btn");
+    const dd = $("profile-dropdown");
+    const wrap = $("profile-wrap");
+    if (menuBtn && dd) {
+      menuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setDropdownOpen(dd.hidden);
+      });
+      document.addEventListener("click", (e) => {
+        if (!dd.hidden && wrap && !wrap.contains(e.target)) {
+          setDropdownOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !dd.hidden) {
+          setDropdownOpen(false);
+          menuBtn.focus();
+        }
+      });
+    }
+
     const signInBtn = $("btn-google-signin");
     const signOutBtn = $("btn-google-signout");
     const syncNowBtn = $("btn-sync-now");
     if (signInBtn) {
       signInBtn.addEventListener("click", () => {
+        setDropdownOpen(false);
         if (window.CBTSync) window.CBTSync.signInWithGoogle();
       });
     }
     if (signOutBtn) {
       signOutBtn.addEventListener("click", () => {
+        setDropdownOpen(false);
         if (window.CBTSync) window.CBTSync.signOut();
       });
     }
