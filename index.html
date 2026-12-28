@@ -1,0 +1,4753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d6b">
+  <meta name="description" content="Persistent NEET CBT Portal with IndexedDB history, Mistake Vault, bilingual solutions, and downloadable standalone HTML report cards.">
+  <title>NEET CBT Portal — Persistent Practice &amp; Analytics</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22NEET%20CBT%20Portal%22%2C%22short_name%22%3A%22NEET%20CBT%22%2C%22description%22%3A%22Offline-capable%20persistent%20NEET%20CBT%20practice%20portal%20with%20IndexedDB%20history%2C%20Mistake%20Vault%2C%20and%20standalone%20HTML%20report%20downloads.%22%2C%22start_url%22%3A%22./index.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f9%22%2C%22theme_color%22%3A%22%230b5d6b%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20128%20128%27%253E%253Crect%20width%3D%27128%27%20height%3D%27128%27%20rx%3D%2728%27%20fill%3D%27%25230b5d6b%27/%253E%253Cpath%20d%3D%27M32%2038h64v12H32zm0%2022h64v10H32zm0%2022h40v10H32z%27%20fill%3D%27%2523ffffff%27/%253E%253Ccircle%20cx%3D%2788%27%20cy%3D%2787%27%20r%3D%2716%27%20fill%3D%27%252310b981%27/%253E%253Cpath%20d%3D%27M80%2087l5%205%2011-11%27%20fill%3D%27none%27%20stroke%3D%27%2523ffffff%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image/svg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+  <style>
+/* NEET CBT Portal — Coaching-Grade Responsive Design System
+ * Pure Vanilla CSS · Light Academic Palette · Container Queries · Print-Ready
+ */
+
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #eef2f6;
+  --border: #dfe5ec;
+  --border-strong: #cbd5e1;
+
+  --ink: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #526277;
+
+  --brand: #0b5d6b;
+  --brand-hover: #084752;
+  --brand-soft: #e6f3f5;
+  --brand-ring: rgba(11, 93, 107, 0.25);
+
+  --ok: #0f766e;
+  --ok-soft: #ecfdf5;
+  --ok-border: #a7f3d0;
+
+  --err: #b91c1c;
+  --err-soft: #fef2f2;
+  --err-border: #fecaca;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-border: #fde68a;
+
+  --review: #6d28d9;
+  --review-soft: #f5f3ff;
+
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.09);
+
+  --target-size: 36px;
+  --header-h: 64px;
+  --font-sans: system-ui, -apple-system, 'Noto Sans Devanagari', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button, select, input:not([type="checkbox"], [type="radio"]), a.btn) {
+  min-block-size: var(--target-size);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 9999;
+  background: var(--brand);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Origin Safety Warning Banner ---------- */
+.origin-banner {
+  background: var(--warn-soft);
+  border-bottom: 1px solid var(--warn-border);
+  color: #78350f;
+  padding: 8px 16px;
+  font-size: 0.875rem;
+}
+
+.origin-banner-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.origin-banner-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.origin-banner-close {
+  background: transparent;
+  border: 1px solid #d97706;
+  color: #78350f;
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.origin-banner-close:hover {
+  background: #fde68a;
+}
+
+/* ---------- App Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+}
+
+body.exam-mode .site-header {
+  position: static;
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 46px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  min-inline-size: 0;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.brand-title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot.warn {
+  background: var(--warn);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-subtle);
+  border-color: #94a3b8;
+}
+
+.btn-soft {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: rgba(11, 93, 107, 0.18);
+}
+
+.btn-soft:hover {
+  background: #d5ebee;
+}
+
+.btn-danger {
+  background: var(--err-soft);
+  color: var(--err);
+  border-color: var(--err-border);
+}
+
+.btn-danger:hover {
+  background: #fee2e2;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+  border-color: transparent;
+  padding-inline: 10px;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.btn-sm {
+  font-size: 0.82rem;
+  padding: 6px 11px;
+}
+
+.btn-lg {
+  font-size: 0.96rem;
+  padding: 11px 18px;
+}
+
+/* ---------- Main Container ---------- */
+.portal-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) max(48px, env(safe-area-inset-bottom, 24px)) max(16px, env(safe-area-inset-left, 0px));
+}
+
+.view-panel[hidden] {
+  display: none !important;
+}
+
+/* ---------- Dashboard Hero & Stats ---------- */
+.dash-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.dash-heading h1 {
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.dash-heading p {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.dash-utility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-xs);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.stat-value.accent {
+  color: var(--brand);
+}
+
+.stat-value.warn {
+  color: var(--err);
+}
+
+/* ---------- Accessible Tabs (single-row scrolling) ---------- */
+.tablist-wrap {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tablist-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.tablist {
+  display: flex;
+  gap: 6px;
+  min-inline-size: max-content;
+}
+
+.tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  padding: 12px 16px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+  background: rgba(15, 23, 42, 0.03);
+}
+
+.tab-btn[aria-selected="true"] {
+  color: var(--brand);
+}
+
+.tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  border-block-end: 3px solid var(--brand);
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 22px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-btn[aria-selected="true"] .tab-count {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* ---------- Tab Section Toolbars ---------- */
+.section-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-toolbar h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-input, .field-select {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  color: var(--ink);
+  min-inline-size: 0;
+}
+
+.field-input:focus, .field-select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+  outline: none;
+}
+
+/* ---------- Test Cards Grid ---------- */
+.tests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 16px;
+}
+
+.test-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.test-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+
+.test-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.test-card h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.test-subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge-builtin {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.badge-imported {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.badge-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid var(--ok-border);
+}
+
+.badge-err {
+  background: var(--err-soft);
+  color: var(--err);
+  border: 1px solid var(--err-border);
+}
+
+.badge-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+}
+
+.badge-neutral {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
+.subject-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.test-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.tm-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.tm-label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.tm-val {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.test-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* ---------- Responsive Tables (@container) ---------- */
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  container-type: inline-size;
+  max-inline-size: 100%;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.data-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table tbody td,
+.data-table tbody th {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td,
+.data-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.data-table tbody tr.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.data-table tbody tr.clickable-row:hover {
+  background: var(--brand-soft);
+}
+
+.data-table .num {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@container (width < 620px) {
+  .responsive-stack,
+  .responsive-stack thead,
+  .responsive-stack tbody,
+  .responsive-stack tr,
+  .responsive-stack th,
+  .responsive-stack td {
+    display: block;
+  }
+
+  .responsive-stack thead {
+    display: none;
+  }
+
+  .responsive-stack tbody tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .responsive-stack tbody td,
+  .responsive-stack tbody th {
+    border: 0;
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    text-align: right;
+  }
+
+  .responsive-stack tbody th {
+    font-size: 0.96rem;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+    text-align: left;
+  }
+
+  .responsive-stack tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .responsive-stack .row-actions {
+    justify-content: stretch;
+    width: 100%;
+    padding-top: 8px;
+  }
+
+  .responsive-stack .row-actions .btn {
+    flex: 1;
+  }
+}
+
+/* ---------- Empty States ---------- */
+.empty-state {
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-state h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Mistake Vault Cards ---------- */
+.mistakes-list {
+  display: grid;
+  gap: 14px;
+}
+
+.mistake-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-xs);
+  display: grid;
+  gap: 10px;
+}
+
+.mistake-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mistake-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mistake-stem {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mistake-sol summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--brand);
+  padding: 6px 0;
+}
+
+.mistake-sol-body {
+  background: var(--info-soft);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+
+.mistake-sol-body p {
+  margin: 0 0 6px;
+}
+
+.mistake-sol-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- CBT Exam Screen ---------- */
+.exam-topbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.exam-title-group {
+  min-inline-size: 0;
+  flex: 1 1 220px;
+}
+
+.exam-title-group h1 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.exam-title-group p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.exam-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  font-weight: 800;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-pill.low {
+  background: var(--err-soft);
+  border-color: var(--err-border);
+  color: var(--err);
+}
+
+.lang-switch {
+  display: inline-flex;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  min-block-size: 30px;
+}
+
+.lang-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: var(--shadow-xs);
+}
+
+.exam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .exam-layout {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+
+  .mobile-palette-btn {
+    display: none;
+  }
+}
+
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(16px, 2.5vw, 24px);
+  box-shadow: var(--shadow-sm);
+}
+
+.q-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.q-index-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.q-timer-tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--surface-muted);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.q-stem-block {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.q-stem-en {
+  font-size: clamp(0.98rem, 0.92rem + 0.25vw, 1.08rem);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.q-stem-hi {
+  font-size: 0.98rem;
+  color: var(--ink-secondary);
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.q-diagram-fig {
+  margin: 12px 0 18px;
+  padding: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.q-diagram-fig img {
+  display: block;
+  margin: 0 auto;
+  max-height: 260px;
+  width: auto;
+  border-radius: 6px;
+}
+
+.options-group {
+  display: grid;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+
+.option-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+  min-block-size: 48px;
+}
+
+.option-label:hover {
+  border-color: var(--brand);
+  background: var(--surface-subtle);
+}
+
+.option-label:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.option-label input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--brand);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.opt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.option-label:has(input:checked) .opt-key {
+  background: var(--brand);
+  color: #fff;
+}
+
+.opt-content {
+  display: grid;
+  gap: 2px;
+  font-size: 0.94rem;
+}
+
+.opt-hi {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.exam-actionbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 25;
+  margin-top: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.actionbar-left, .actionbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Question Palette ---------- */
+.palette-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 899px) {
+  .palette-aside {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .palette-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+}
+
+.palette-card h2 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pal-btn {
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.86rem;
+  min-block-size: 40px;
+  cursor: pointer;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.pal-btn.current {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.pal-btn.st-answered {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.pal-btn.st-not_answered {
+  background: var(--err);
+  border-color: var(--err);
+  color: #fff;
+}
+
+.pal-btn.st-review {
+  background: var(--review);
+  border-color: var(--review);
+  color: #fff;
+}
+
+.pal-btn.st-answered_review {
+  background: var(--review);
+  border-color: var(--review);
+  color: #fff;
+}
+
+.pal-btn.st-answered_review::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  border: 1.5px solid #fff;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
+.palette-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  margin-bottom: 14px;
+}
+
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leg-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  flex-shrink: 0;
+}
+
+.leg-dot.ans { background: var(--ok); border-color: var(--ok); }
+.leg-dot.skip { background: var(--err); border-color: var(--err); }
+.leg-dot.rev { background: var(--review); border-color: var(--review); }
+.leg-dot.ansrev {
+  background: var(--review);
+  border-color: var(--review);
+  box-shadow: inset -3px -3px 0 #34d399;
+}
+
+/* ---------- Report Card Screen ---------- */
+.report-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.report-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(18px, 3vw, 26px);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.report-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.report-hero h1 {
+  font-size: clamp(1.3rem, 1.05rem + 1vw, 1.8rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.report-meta-line {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.score-hero-box {
+  background: var(--brand-soft);
+  border: 1.5px solid var(--brand);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  text-align: center;
+  min-width: 160px;
+}
+
+.score-hero-box .big {
+  font-size: clamp(1.7rem, 1.3rem + 1vw, 2.2rem);
+  font-weight: 900;
+  color: var(--brand);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-hero-box .sub {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.print-helper-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.kpi-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.kpi-val {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-val.pos { color: var(--ok); }
+.kpi-val.neg { color: var(--err); }
+.kpi-val.brand { color: var(--brand); }
+
+.kpi-lbl {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.charts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 780px) {
+  .charts-row {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chart-card h2 {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.chart-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.donut-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.donut-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot-sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.report-section-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 22px 0 12px;
+  color: var(--ink);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.solutions-list {
+  display: grid;
+  gap: 14px;
+}
+
+.sol-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-xs);
+  display: grid;
+  gap: 12px;
+}
+
+.sol-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sol-opts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.sol-opts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.sol-opts li.is-correct {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.sol-opts li.is-user-wrong {
+  background: var(--err-soft);
+  border-color: var(--err);
+}
+
+.sol-opt-tag {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.sol-opt-tag.right { background: var(--ok); color: #fff; }
+.sol-opt-tag.wrong { background: var(--err); color: #fff; }
+
+.sol-box {
+  background: #f0f9ff;
+  border-left: 4px solid var(--brand);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+
+.sol-box h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+  margin-bottom: 6px;
+}
+
+.sol-box p {
+  margin: 0 0 6px;
+}
+
+.sol-box p:last-child {
+  margin-bottom: 0;
+}
+
+.sol-ref {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* ---------- Native Modal Dialogs ---------- */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: min(92vw, 480px);
+  max-height: 88dvh;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22);
+}
+
+dialog.dialog-wide:modal {
+  width: min(94vw, 600px);
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog-inner {
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.dialog-head h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.dialog-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dialog-stat {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.dialog-stat .n {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog-stat .l {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.json-textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  resize: vertical;
+}
+
+.dropzone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+  background: var(--surface-subtle);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.dropzone.dragover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.dialog-error {
+  background: var(--err-soft);
+  color: var(--err);
+  border: 1px solid var(--err-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* ---------- Toast Notifications ---------- */
+.toast-container {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+
+.toast {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.toast.error {
+  background: #991b1b;
+}
+
+.toast.success {
+  background: #065f46;
+}
+
+/* ---------- Mobile Tuning ---------- */
+@media (max-width: 600px) {
+  .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .header-actions .hide-xs {
+    display: none;
+  }
+
+  .tablist {
+    gap: 2px;
+    min-inline-size: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tab-btn {
+    padding: 10px 7px;
+    font-size: 0.78rem;
+    gap: 4px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .tab-count {
+    min-inline-size: 18px;
+    padding: 1px 5px;
+    font-size: 0.68rem;
+  }
+
+  .exam-actionbar {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actionbar-left {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .actionbar-right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .export-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Forced Colors Mode Support ---------- */
+@media (forced-colors: active) {
+  .tab-btn[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+  .pal-btn.current {
+    outline-color: Highlight;
+  }
+}
+
+/* ---------- Dedicated Print / Save as PDF Stylesheet ---------- */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .origin-banner,
+  .site-header,
+  .report-nav,
+  .export-actions,
+  .print-helper-note,
+  .filter-bar,
+  .toast-container,
+  dialog,
+  .no-print {
+    display: none !important;
+  }
+
+  .portal-main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .report-hero,
+  .chart-card,
+  .table-card,
+  .kpi-box,
+  .sol-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .charts-row {
+    grid-template-columns: 220px 1fr !important;
+  }
+
+  .sol-box {
+    background: #f8fafc !important;
+    border-left-color: #0b5d6b !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <!-- Origin Safety Warning (shown only on content: or file:) -->
+  <div id="origin-banner" class="origin-banner" role="alert" hidden>
+    <div class="origin-banner-inner">
+      <div class="origin-banner-text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        </svg>
+        <span>Offline local mode detected — open via your HTTPS link for permanent saved history.</span>
+      </div>
+      <button type="button" id="dismiss-origin-banner" class="origin-banner-close">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Compact Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" id="brand-home-btn" class="brand-mark" aria-label="Go to NEET CBT Portal Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-title">NEET CBT Portal</span>
+          <span class="brand-sub"><span id="db-dot" class="status-dot" aria-hidden="true"></span><span id="db-status-label">Initializing IndexedDB…</span></span>
+        </span>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" id="header-import-btn" class="btn btn-soft btn-sm" aria-label="Import Test">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="hide-xs">Import Test</span>
+        </button>
+        <button type="button" id="header-backup-btn" class="btn btn-secondary btn-sm" aria-label="Backup and Restore Data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-xs">Backup / Restore</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="portal-main">
+    <!-- ==================== HOME DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="view-panel">
+      <div class="dash-top">
+        <div class="dash-heading">
+          <h1 tabindex="-1">Performance Dashboard</h1>
+          <p>All tests, scorecards, and mistakes persist permanently inside your browser’s IndexedDB.</p>
+        </div>
+        <div class="dash-utility">
+          <button type="button" id="btn-export-backup" class="btn btn-secondary btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Backup All Data (.json)
+          </button>
+          <button type="button" id="btn-restore-backup" class="btn btn-secondary btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Restore Backup (.json)
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="stats-strip" aria-label="Overall progress metrics">
+        <div class="stat-card">
+          <div class="stat-label">Tests Loaded</div>
+          <div id="stat-tests-count" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Saved Attempts</div>
+          <div id="stat-attempts-count" class="stat-value accent">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Best Accuracy</div>
+          <div id="stat-best-acc" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mistake Vault</div>
+          <div id="stat-mistakes-count" class="stat-value warn">0</div>
+        </div>
+      </div>
+
+      <!-- 3-Tab Accessible Dashboard Navigation -->
+      <div class="tablist-wrap">
+        <div class="tablist" role="tablist" aria-label="Portal sections">
+          <button type="button" role="tab" id="tab-tests" aria-selected="true" aria-controls="panel-tests" class="tab-btn">
+            My Tests <span id="tab-count-tests" class="tab-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" tabindex="-1" class="tab-btn">
+            Past Reports &amp; History <span id="tab-count-history" class="tab-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-mistakes" aria-selected="false" aria-controls="panel-mistakes" tabindex="-1" class="tab-btn">
+            Mistake Vault <span id="tab-count-mistakes" class="tab-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: MY TESTS -->
+      <div id="panel-tests" role="tabpanel" aria-labelledby="tab-tests">
+        <div class="section-toolbar">
+          <h2>Available Mock &amp; Chapter Tests</h2>
+          <div class="toolbar-controls">
+            <button type="button" id="btn-import-test" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Import New Test JSON
+            </button>
+          </div>
+        </div>
+        <div id="tests-grid" class="tests-grid"></div>
+      </div>
+
+      <!-- TAB 2: PAST REPORTS & HISTORY -->
+      <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+        <div class="section-toolbar">
+          <h2>Past Reports &amp; Attempt History</h2>
+          <div class="toolbar-controls">
+            <search>
+              <label for="history-search" class="visually-hidden">Filter history by test name</label>
+              <input id="history-search" type="search" class="field-input" placeholder="Search chapter or test…">
+            </search>
+          </div>
+        </div>
+        <div id="history-container"></div>
+      </div>
+
+      <!-- TAB 3: MISTAKE VAULT -->
+      <div id="panel-mistakes" role="tabpanel" aria-labelledby="tab-mistakes" hidden>
+        <div class="section-toolbar">
+          <h2>Global Mistake Vault</h2>
+          <div class="toolbar-controls">
+            <label for="vault-chapter-filter" class="visually-hidden">Filter mistakes by chapter</label>
+            <select id="vault-chapter-filter" class="field-select">
+              <option value="ALL">All Chapters</option>
+            </select>
+            <label for="vault-status-filter" class="visually-hidden">Filter mistakes by status</label>
+            <select id="vault-status-filter" class="field-select">
+              <option value="ACTIVE">Wrong &amp; Unattempted</option>
+              <option value="wrong">Wrong Only</option>
+              <option value="unattempted">Unattempted Only</option>
+            </select>
+            <button type="button" id="btn-practice-mistakes" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Practice Mistakes
+            </button>
+          </div>
+        </div>
+        <div id="mistakes-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== CBT EXAM VIEW ==================== -->
+    <section id="view-exam" class="view-panel" hidden>
+      <div class="exam-topbar">
+        <div class="exam-title-group">
+          <h1 id="exam-title" tabindex="-1">Mock Test</h1>
+          <p id="exam-subtitle">Marking: +4 Correct · −1 Wrong · 0 Unattempted</p>
+        </div>
+        <div class="exam-controls">
+          <div class="lang-switch" role="group" aria-label="Question language">
+            <button type="button" class="lang-btn" data-lang="both" aria-pressed="true">Both</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">HI</button>
+          </div>
+          <div id="exam-timer" class="timer-pill" aria-live="off" aria-label="Time remaining">15:00</div>
+          <button type="button" id="exam-pause-btn" class="btn btn-secondary btn-sm">Pause</button>
+          <button type="button" id="mobile-palette-btn" class="btn btn-soft btn-sm mobile-palette-btn">Palette</button>
+          <button type="button" id="exam-exit-btn" class="btn btn-ghost btn-sm">Exit</button>
+        </div>
+      </div>
+
+      <div class="exam-layout">
+        <div>
+          <article class="question-card" id="question-stage">
+            <div class="q-topbar">
+              <div class="mistake-meta">
+                <span id="q-index-label" class="q-index-label">Question 1 of 12</span>
+                <span id="q-subject-badge" class="badge badge-builtin">Physics</span>
+                <span id="q-chapter-badge" class="badge badge-neutral">Current Electricity</span>
+              </div>
+              <span id="q-timer-tag" class="q-timer-tag">0s on this Q</span>
+            </div>
+
+            <div class="q-stem-block">
+              <p id="q-stem-en" class="q-stem-en"></p>
+              <p id="q-stem-hi" class="q-stem-hi" lang="hi"></p>
+            </div>
+
+            <figure id="q-diagram-wrap" class="q-diagram-fig" hidden>
+              <img id="q-diagram-img" src="" alt="Question diagram">
+            </figure>
+
+            <fieldset id="q-options-group" class="options-group">
+              <legend class="visually-hidden">Select one answer option</legend>
+            </fieldset>
+          </article>
+
+          <div class="exam-actionbar">
+            <div class="actionbar-left">
+              <button type="button" id="btn-prev-q" class="btn btn-secondary btn-sm">← Previous</button>
+              <button type="button" id="btn-clear-q" class="btn btn-ghost btn-sm">Clear</button>
+              <button type="button" id="btn-mark-review" class="btn btn-soft btn-sm">Mark &amp; Next</button>
+            </div>
+            <div class="actionbar-right">
+              <button type="button" id="btn-save-next" class="btn btn-primary btn-sm">Save &amp; Next →</button>
+              <button type="button" id="btn-submit-exam" class="btn btn-danger btn-sm">Submit Test</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="palette-aside" aria-label="Question palette">
+          <div class="palette-card">
+            <h2>Question Palette</h2>
+            <div id="desktop-palette-grid" class="palette-grid"></div>
+            <div class="palette-legend">
+              <div class="leg-item"><span class="leg-dot ans"></span>Answered</div>
+              <div class="leg-item"><span class="leg-dot skip"></span>Not Answered</div>
+              <div class="leg-item"><span class="leg-dot rev"></span>Marked Review</div>
+              <div class="leg-item"><span class="leg-dot ansrev"></span>Ans &amp; Marked</div>
+              <div class="leg-item"><span class="leg-dot"></span>Not Visited</div>
+            </div>
+            <button type="button" id="aside-submit-btn" class="btn btn-primary" style="width:100%;">Submit Final Test</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== PERFORMANCE REPORT CARD VIEW ==================== -->
+    <section id="view-report" class="view-panel" hidden>
+      <div class="report-nav">
+        <button type="button" id="report-back-btn" class="btn btn-secondary btn-sm">← Back to Dashboard</button>
+        <div class="toolbar-controls">
+          <button type="button" id="report-retake-btn" class="btn btn-soft btn-sm">Retake Test</button>
+        </div>
+      </div>
+
+      <div class="report-hero">
+        <div class="report-hero-top">
+          <div>
+            <h1 id="report-title" tabindex="-1">Performance Report Card</h1>
+            <p id="report-meta" class="report-meta-line"></p>
+          </div>
+          <div class="score-hero-box">
+            <div id="report-score-big" class="big">0 / 0</div>
+            <div class="sub">Final Score</div>
+          </div>
+        </div>
+
+        <!-- 3 Bulletproof Download / Share / Print Buttons -->
+        <div class="export-actions">
+          <button type="button" id="btn-download-html-report" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Report Card (.html)
+          </button>
+          <button type="button" id="btn-share-report" class="btn btn-soft">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share Report
+          </button>
+          <button type="button" id="btn-print-report" class="btn btn-secondary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save as PDF
+          </button>
+        </div>
+        <p class="print-helper-note">On Android Chrome, you can also tap ⋮ → Share → Print → Save as PDF.</p>
+      </div>
+
+      <div id="report-kpis" class="kpi-strip"></div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <h2>Accuracy Breakdown</h2>
+          <div id="chart-donut-wrap" class="chart-svg-wrap"></div>
+          <div id="chart-donut-legend" class="donut-legend"></div>
+        </div>
+        <div class="chart-card">
+          <h2>Time vs Accuracy Quadrant</h2>
+          <div id="chart-quadrant-wrap" class="chart-svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom:18px;">
+        <h2>Chapter Accuracy Profile</h2>
+        <div id="chart-bars-wrap" class="chart-svg-wrap"></div>
+      </div>
+
+      <h2 class="report-section-title">Topic &amp; Chapter Breakdown</h2>
+      <div class="table-card">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Chapter breakdown table">
+          <table class="data-table responsive-stack">
+            <thead>
+              <tr>
+                <th scope="col">Chapter &amp; Subject</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col" class="num">Correct</th>
+                <th scope="col" class="num">Wrong</th>
+                <th scope="col" class="num">Skipped</th>
+                <th scope="col" class="num">Accuracy</th>
+                <th scope="col" class="num">Avg Time</th>
+              </tr>
+            </thead>
+            <tbody id="report-topic-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 class="report-section-title">Detailed Solutions Review</h2>
+      <div class="filter-bar">
+        <div class="filter-chips" role="group" aria-label="Filter solutions by result">
+          <button type="button" class="chip-btn" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip-btn" data-filter="wrong_skip" aria-pressed="false">Wrong + Unattempted</button>
+          <button type="button" class="chip-btn" data-filter="wrong" aria-pressed="false">Wrong Only</button>
+          <button type="button" class="chip-btn" data-filter="unattempted" aria-pressed="false">Unattempted</button>
+          <button type="button" class="chip-btn" data-filter="correct" aria-pressed="false">Correct</button>
+        </div>
+        <div class="toolbar-controls">
+          <label for="report-chapter-filter" class="visually-hidden">Filter solutions by chapter</label>
+          <select id="report-chapter-filter" class="field-select">
+            <option value="ALL">All Chapters</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="report-solutions-list" class="solutions-list"></div>
+    </section>
+  </main>
+
+  <!-- ==================== NATIVE MODAL DIALOGS ==================== -->
+
+  <!-- Submit Exam Confirmation -->
+  <dialog id="dlg-submit" aria-labelledby="dlg-submit-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-submit-title">Submit Test?</h1>
+      </div>
+      <div id="dlg-submit-stats" class="dialog-summary-grid"></div>
+      <p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">Your score, timings, and mistake vault records will be saved permanently in IndexedDB.</p>
+      <form method="dialog" class="dialog-actions">
+        <button value="cancel" class="btn btn-secondary" autofocus>Keep Solving</button>
+        <button value="submit" class="btn btn-primary">Submit &amp; View Report</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Mobile Question Palette Drawer -->
+  <dialog id="dlg-palette" closedby="any" aria-labelledby="dlg-palette-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-palette-title">Question Palette</h1>
+        <form method="dialog"><button value="close" class="btn btn-ghost btn-sm" aria-label="Close palette">Close</button></form>
+      </div>
+      <div id="mobile-palette-grid" class="palette-grid"></div>
+      <div class="palette-legend">
+        <div class="leg-item"><span class="leg-dot ans"></span>Answered</div>
+        <div class="leg-item"><span class="leg-dot skip"></span>Not Answered</div>
+        <div class="leg-item"><span class="leg-dot rev"></span>Marked Review</div>
+        <div class="leg-item"><span class="leg-dot ansrev"></span>Ans &amp; Marked</div>
+        <div class="leg-item"><span class="leg-dot"></span>Not Visited</div>
+      </div>
+      <button type="button" id="mobile-pal-submit" class="btn btn-primary" style="width:100%;">Submit Final Test</button>
+    </div>
+  </dialog>
+
+  <!-- Import New Test JSON Modal -->
+  <dialog id="dlg-import" class="dialog-wide" closedby="any" aria-labelledby="dlg-import-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-import-title">Import New Test (.json)</h1>
+        <form method="dialog"><button value="close" class="btn btn-ghost btn-sm">Close</button></form>
+      </div>
+      <div id="import-dropzone" class="dropzone">
+        <p style="margin:0;font-weight:700;">Select a JSON question bank file</p>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">Supports Base64 diagrams, bilingual EN/HI questions, and flexible JSON schemas.</p>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="visually-hidden">
+        <button type="button" id="import-browse-btn" class="btn btn-soft btn-sm">Choose .json File</button>
+      </div>
+      <div>
+        <label for="import-json-text" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Or paste JSON directly:</label>
+        <textarea id="import-json-text" class="json-textarea" placeholder='{"title":"Physics Mock 1","durationMinutes":30,"questions":[...]}'></textarea>
+      </div>
+      <div id="import-error" class="dialog-error" hidden role="alert"></div>
+      <div class="dialog-actions">
+        <form method="dialog"><button value="cancel" class="btn btn-secondary">Cancel</button></form>
+        <button type="button" id="import-paste-confirm" class="btn btn-primary">Import Pasted JSON</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Backup / Restore Modal -->
+  <dialog id="dlg-backup" closedby="any" aria-labelledby="dlg-backup-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-backup-title">Backup &amp; Restore Data</h1>
+        <form method="dialog"><button value="close" class="btn btn-ghost btn-sm">Close</button></form>
+      </div>
+      <p style="margin:0;font-size:0.9rem;color:var(--ink-secondary);">Export all tests, past reports, and your Mistake Vault into a single JSON file to move between Android phone and tablet safely.</p>
+      <div id="backup-storage-summary" class="dialog-stat"></div>
+      <div style="display:grid;gap:10px;">
+        <button type="button" id="dlg-export-btn" class="btn btn-primary">Download Full Backup (.json)</button>
+        <input id="restore-file-input" type="file" accept=".json,application/json" class="visually-hidden">
+        <button type="button" id="dlg-restore-merge-btn" class="btn btn-secondary">Restore &amp; Merge Backup (.json)</button>
+      </div>
+      <div id="restore-error" class="dialog-error" hidden role="alert"></div>
+    </div>
+  </dialog>
+
+  <!-- Delete Confirmation Dialog -->
+  <dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h1 id="dlg-confirm-title">Confirm Action</h1>
+      </div>
+      <p id="dlg-confirm-message" style="margin:0;font-size:0.92rem;color:var(--ink-secondary);"></p>
+      <form method="dialog" class="dialog-actions">
+        <button value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button value="confirm" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Centralized Live Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Hidden file input shortcuts for direct one-click trigger -->
+  <input id="quick-restore-input" type="file" accept=".json,application/json" class="visually-hidden">
+
+  <!-- Classic scripts so file:// previews never hit ES-module CORS blocks -->
+  <script>
+window.SEED_MASTER_TEST = {"id": "neet_master_mix_01", "title": "NEET Master Mock Test — PCB Mix", "subtitle": "Physics, Chemistry & Biology (NCERT High-Yield)", "durationMinutes": 15, "marksCorrect": 4, "marksWrong": -1, "version": "1.0.0", "isBuiltIn": true, "questions": [{"id": "M01", "subject": "Physics", "chapter": "Current Electricity", "difficulty": "Easy", "question_en": "In the circuit shown below, a 6 Ω resistor and a 3 Ω resistor are connected in parallel, and this combination is in series with a 2 Ω resistor across a 12 V ideal battery. What is the total current (I) drawn from the battery?", "question_hi": "नीचे दिए गए परिपथ में, 6 Ω और 3 Ω के प्रतिरोधक समानांतर क्रम में जुड़े हैं, तथा यह संयोजन 12 V आदर्श बैटरी के साथ 2 Ω के प्रतिरोधक के श्रेणीक्रम में है। बैटरी से ली गई कुल धारा (I) कितनी होगी?", "options_en": ["2 A", "3 A", "4 A", "6 A"], "options_hi": ["2 A", "3 A", "4 A", "6 A"], "correctIndex": 1, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMjIwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjIyMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gT3V0ZXIgbG9vcCAtLT4KICA8cG9seWxpbmUgcG9pbnRzPSI2MCwxNzUgNjAsNzUgMTMwLDc1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPCEtLSBQYXJhbGxlbCBzcGxpdCAtLT4KICA8bGluZSB4MT0iMTMwIiB5MT0iNzUiIHgyPSIxNTUiIHkyPSI3NSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxwb2x5bGluZSBwb2ludHM9IjE1NSw3NSAxNTUsNDAgMTkwLDQwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPHBvbHlsaW5lIHBvaW50cz0iMTU1LDc1IDE1NSwxMTAgMTkwLDExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDwhLS0gVG9wIHJlc2lzdG9yIDYgT2htIC0tPgogIDxyZWN0IHg9IjE5MCIgeT0iMjgiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNlNmYzZjUiIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMjI4IiB5PSI0NSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBiNWQ2YiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NiDOqTwvdGV4dD4KICA8IS0tIEJvdHRvbSByZXNpc3RvciAzIE9obSAtLT4KICA8cmVjdCB4PSIxOTAiIHk9Ijk4IiB3aWR0aD0iNzYiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjZTZmM2Y1IiBzdHJva2U9IiMwYjVkNmIiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjIyOCIgeT0iMTE1IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGI1ZDZiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4zIM6pPC90ZXh0PgogIDwhLS0gUGFyYWxsZWwgam9pbiAtLT4KICA8cG9seWxpbmUgcG9pbnRzPSIyNjYsNDAgMjk1LDQwIDI5NSw3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxwb2x5bGluZSBwb2ludHM9IjI2NiwxMTAgMjk1LDExMCAyOTUsNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8IS0tIFNlcmllcyByZXNpc3RvciAyIE9obSAtLT4KICA8bGluZSB4MT0iMjk1IiB5MT0iNzUiIHgyPSIzMjIiIHkyPSI3NSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxyZWN0IHg9IjMyMiIgeT0iNjMiIHdpZHRoPSI2NiIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNmZWYzYzciIHN0cm9rZT0iI2I0NTMwOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMzU1IiB5PSI4MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzkyNDAwZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MiDOqTwvdGV4dD4KICA8IS0tIFJldHVybiB0byBiYXR0ZXJ5IC0tPgogIDxwb2x5bGluZSBwb2ludHM9IjM4OCw3NSA0MTUsNzUgNDE1LDE3NSAyNjAsMTc1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPGxpbmUgeDE9IjIzOCIgeTE9IjE3NSIgeDI9IjYwIiB5Mj0iMTc1IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPCEtLSBCYXR0ZXJ5IHN5bWJvbCAtLT4KICA8bGluZSB4MT0iMjU4IiB5MT0iMTU2IiB4Mj0iMjU4IiB5Mj0iMTk0IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxsaW5lIHgxPSIyNDIiIHkxPSIxNjUiIHgyPSIyNDIiIHkyPSIxODUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSI0LjUiLz4KICA8dGV4dCB4PSIyNzEiIHk9IjE2MCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+KzwvdGV4dD4KICA8dGV4dCB4PSIyMjciIHk9IjE2MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+4oiSPC90ZXh0PgogIDx0ZXh0IHg9IjI1MCIgeT0iMjA5IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMiBWIChyID0gMCDOqSk8L3RleHQ+CiAgPCEtLSBDdXJyZW50IGFycm93IC0tPgogIDxwb2x5Z29uIHBvaW50cz0iMTA0LDc1IDk0LDY5IDk0LDgxIiBmaWxsPSIjYjkxYzFjIi8+CiAgPHRleHQgeD0iOTciIHk9IjYyIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYjkxYzFjIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5JID0gPzwvdGV4dD4KICA8dGV4dCB4PSIyMjgiIHk9IjE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjNDc1NTY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QYXJhbGxlbCBDb21iaW5hdGlvbjwvdGV4dD4KPC9zdmc+", "diagramAlt": "Circuit diagram with 6 ohm and 3 ohm resistors in parallel, connected in series with 2 ohm resistor and a 12 V battery", "solution_en": "Parallel equivalent resistance: R_p = (6 × 3) / (6 + 3) = 18 / 9 = 2 Ω. Total resistance: R_eq = R_p + 2 Ω = 2 + 2 = 4 Ω. By Ohm's law, I = V / R_eq = 12 V / 4 Ω = 3 A.", "solution_hi": "समानांतर तुल्य प्रतिरोध: R_p = (6 × 3) / (6 + 3) = 18 / 9 = 2 Ω। कुल प्रतिरोध: R_eq = 2 + 2 = 4 Ω। ओम के नियम से, I = V / R_eq = 12 / 4 = 3 A।", "ncertRef": "Class 12 Physics, Ch. 3 — Combination of Resistors & Ohm's Law"}, {"id": "M02", "subject": "Physics", "chapter": "Thermodynamics", "difficulty": "Medium", "question_en": "An ideal gas undergoes the clockwise cyclic process ABCDA shown in the P–V diagram. What is the net work done by the gas in one complete cycle?", "question_hi": "एक आदर्श गैस P–V आरेख में दर्शाए गए दक्षिणावर्त चक्रीय प्रक्रम ABCDA से गुजरती है। एक पूर्ण चक्र में गैस द्वारा किया गया कुल कार्य कितना होगा?", "options_en": ["+300 J", "-600 J", "+600 J", "+1200 J"], "options_hi": ["+300 J", "-600 J", "+600 J", "+1200 J"], "correctIndex": 2, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMjUwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjI1MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyNTAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gQXhlcyAtLT4KICA8bGluZSB4MT0iODAiIHkxPSIyMDUiIHgyPSI0MTUiIHkyPSIyMDUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8cG9seWdvbiBwb2ludHM9IjQxOCwyMDUgNDA4LDIwMCA0MDgsMjEwIiBmaWxsPSIjMGYxNzJhIi8+CiAgPGxpbmUgeDE9IjgwIiB5MT0iMjA1IiB4Mj0iODAiIHkyPSIyOCIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuMiIvPgogIDxwb2x5Z29uIHBvaW50cz0iODAsMjUgNzUsMzUgODUsMzUiIGZpbGw9IiMwZjE3MmEiLz4KICA8dGV4dCB4PSI2OCIgeT0iMzQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJlbmQiPlA8L3RleHQ+CiAgPHRleHQgeD0iNjgiIHk9IjQ5IiBmb250LXNpemU9IjExIiBmaWxsPSIjNDc1NTY5IiB0ZXh0LWFuY2hvcj0iZW5kIj4oa1BhKTwvdGV4dD4KICA8dGV4dCB4PSI0MTIiIHk9IjIyOCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSIgdGV4dC1hbmNob3I9ImVuZCI+ViAoTGl0cmVzKTwvdGV4dD4KICA8IS0tIEdyaWQgZGFzaGVkIGd1aWRlcyAtLT4KICA8bGluZSB4MT0iODAiIHkxPSI3MCIgeDI9IjE3MCIgeTI9IjcwIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8bGluZSB4MT0iODAiIHkxPSIxNTAiIHgyPSIxNzAiIHkyPSIxNTAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxsaW5lIHgxPSIxNzAiIHkxPSIxNTAiIHgyPSIxNzAiIHkyPSIyMDUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDxsaW5lIHgxPSIzNDAiIHkxPSIxNTAiIHgyPSIzNDAiIHkyPSIyMDUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNSw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDwhLS0gQ3ljbGUgcmVjdGFuZ2xlIC0tPgogIDxyZWN0IHg9IjE3MCIgeT0iNzAiIHdpZHRoPSIxNzAiIGhlaWdodD0iODAiIGZpbGw9IiNlNmYzZjUiIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIyLjgiLz4KICA8IS0tIEFycm93cyBjbG9ja3dpc2UgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIyNjIsNzAgMjUwLDY0IDI1MCw3NiIgZmlsbD0iIzBiNWQ2YiIvPgogIDxwb2x5Z29uIHBvaW50cz0iMzQwLDExNyAzMzQsMTA1IDM0NiwxMDUiIGZpbGw9IiMwYjVkNmIiLz4KICA8cG9seWdvbiBwb2ludHM9IjI0OCwxNTAgMjYwLDE0NCAyNjAsMTU2IiBmaWxsPSIjMGI1ZDZiIi8+CiAgPHBvbHlnb24gcG9pbnRzPSIxNzAsMTAzIDE2NCwxMTUgMTc2LDExNSIgZmlsbD0iIzBiNWQ2YiIvPgogIDwhLS0gTGFiZWxzIC0tPgogIDx0ZXh0IHg9IjE1OCIgeT0iNjUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkI8L3RleHQ+CiAgPHRleHQgeD0iMzQ4IiB5PSI2NSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+QzwvdGV4dD4KICA8dGV4dCB4PSIzNDgiIHk9IjE2NCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+RDwvdGV4dD4KICA8dGV4dCB4PSIxNTgiIHk9IjE2NCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSI+QTwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iNzUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJlbmQiPjMwMDwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iMTU1IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0iZW5kIj4xMDA8L3RleHQ+CiAgPHRleHQgeD0iMTcwIiB5PSIyMjQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjI8L3RleHQ+CiAgPHRleHQgeD0iMzQwIiB5PSIyMjQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjU8L3RleHQ+CiAgPHRleHQgeD0iMjU1IiB5PSIxMTQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwYjVkNmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNsb2Nrd2lzZSBDeWNsZTwvdGV4dD4KPC9zdmc+", "diagramAlt": "P-V diagram showing clockwise rectangular cycle ABCDA from 2 L to 5 L and 100 kPa to 300 kPa", "solution_en": "For a clockwise cycle on a P–V graph, net work done by the gas equals the enclosed area (positive). ΔP = (300 − 100) kPa = 2 × 10⁵ Pa. ΔV = (5 − 2) L = 3 × 10⁻³ m³. W = ΔP × ΔV = 2 × 10⁵ × 3 × 10⁻³ = +600 J.", "solution_hi": "P–V ग्राफ पर दक्षिणावर्त चक्र के लिए गैस द्वारा किया गया कुल कार्य बंद क्षेत्रफल (धनात्मक) के बराबर होता है। ΔP = 200 kPa = 2 × 10⁵ Pa तथा ΔV = 3 L = 3 × 10⁻³ m³। अतः W = ΔP × ΔV = +600 J।", "ncertRef": "Class 11 Physics, Ch. 11 — Cyclic Processes"}, {"id": "M03", "subject": "Physics", "chapter": "Ray Optics", "difficulty": "Easy", "question_en": "A convex lens of focal length 20 cm forms a real and inverted image of the exact same size as the object. What is the distance between the object and the image?", "question_hi": "20 सेमी फोकस दूरी वाला उत्तल लेंस वस्तु के समान आकार का वास्तविक एवं उल्टा प्रतिबिंब बनाता है। वस्तु और प्रतिबिंब के बीच की दूरी कितनी है?", "options_en": ["20 cm", "40 cm", "60 cm", "80 cm"], "options_hi": ["20 सेमी", "40 सेमी", "60 सेमी", "80 सेमी"], "correctIndex": 3, "solution_en": "A convex lens forms a real image equal in size to the object when the object is placed at 2F (u = −2f = −40 cm). The image forms at 2F on the other side (v = +2f = +40 cm). Distance = |u| + |v| = 4f = 80 cm.", "solution_hi": "उत्तल लेंस वस्तु के बराबर वास्तविक प्रतिबिंब तब बनाता है जब वस्तु 2F पर हो (u = −40 सेमी) और प्रतिबिंब दूसरी ओर 2F पर बने (v = +40 सेमी)। अतः कुल दूरी = 4f = 80 सेमी।", "ncertRef": "Class 12 Physics, Ch. 9 — Thin Lens Formula"}, {"id": "M04", "subject": "Chemistry", "chapter": "Chemical Kinetics", "difficulty": "Easy", "question_en": "From the potential energy profile shown below (Reactants = 50 kJ/mol, Transition state = 140 kJ/mol, Products = 30 kJ/mol), determine the forward activation energy (Ea) and enthalpy change (ΔH).", "question_hi": "नीचे दिए गए स्थितिज ऊर्जा ग्राफ (अभिकारक = 50 kJ/mol, संक्रमण अवस्था = 140 kJ/mol, उत्पाद = 30 kJ/mol) से अग्र अभिक्रिया की सक्रियण ऊर्जा (Ea) और एन्थैल्पी परिवर्तन (ΔH) ज्ञात कीजिए।", "options_en": ["Ea = 90 kJ/mol, ΔH = −20 kJ/mol", "Ea = 110 kJ/mol, ΔH = +20 kJ/mol", "Ea = 90 kJ/mol, ΔH = +20 kJ/mol", "Ea = 140 kJ/mol, ΔH = −20 kJ/mol"], "options_hi": ["Ea = 90 kJ/mol, ΔH = −20 kJ/mol", "Ea = 110 kJ/mol, ΔH = +20 kJ/mol", "Ea = 90 kJ/mol, ΔH = +20 kJ/mol", "Ea = 140 kJ/mol, ΔH = −20 kJ/mol"], "correctIndex": 0, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMjUwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjI1MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyNTAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gQXhlcyAtLT4KICA8bGluZSB4MT0iNzUiIHkxPSIyMTAiIHgyPSI0MjAiIHkyPSIyMTAiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8bGluZSB4MT0iNzUiIHkxPSIyMTAiIHgyPSI3NSIgeTI9IjI1IiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHRleHQgeD0iMjQiIHk9IjEyMiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyYSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDI0IDEyMikiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBvdGVudGlhbCBFbmVyZ3kgKGtKL21vbCk8L3RleHQ+CiAgPHRleHQgeD0iMjUwIiB5PSIyMzYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJlYWN0aW9uIENvb3JkaW5hdGUg4oaSPC90ZXh0PgogIDwhLS0gSG9yaXpvbnRhbCByZWZlcmVuY2UgbGluZXMgLS0+CiAgPGxpbmUgeDE9Ijc1IiB5MT0iNTAiIHgyPSIyMzUiIHkyPSI1MCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2UtZGFzaGFycmF5PSI0LDQiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGxpbmUgeDE9Ijc1IiB5MT0iMTQ1IiB4Mj0iMzEwIiB5Mj0iMTQ1IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS1kYXNoYXJyYXk9IjQsNCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8bGluZSB4MT0iNzUiIHkxPSIxNzUiIHgyPSIzOTUiIHkyPSIxNzUiIHN0cm9rZT0iIzBmNzY2ZSIgc3Ryb2tlLWRhc2hhcnJheT0iNCw0IiBzdHJva2Utd2lkdGg9IjEuNCIvPgogIDwhLS0gQ3VydmUgLS0+CiAgPHBhdGggZD0iTSA4OCwxNDUgTCAxNDUsMTQ1IEMgMTg1LDE0NSAxOTgsNTAgMjM1LDUwIEMgMjcyLDUwIDI5MiwxNzUgMzM1LDE3NSBMIDQwMiwxNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIzLjIiLz4KICA8IS0tIFBlYWsgbWFya2VyIC0tPgogIDxjaXJjbGUgY3g9IjIzNSIgY3k9IjUwIiByPSI0LjUiIGZpbGw9IiNiOTFjMWMiLz4KICA8dGV4dCB4PSIyMzUiIHk9IjM4IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYjkxYzFjIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UcmFuc2l0aW9uIFN0YXRlPC90ZXh0PgogIDwhLS0gQXhpcyB2YWx1ZXMgLS0+CiAgPHRleHQgeD0iNjciIHk9IjU0IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYjkxYzFjIiB0ZXh0LWFuY2hvcj0iZW5kIj4xNDA8L3RleHQ+CiAgPHRleHQgeD0iNjciIHk9IjE0OSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzMzNDE1NSIgdGV4dC1hbmNob3I9ImVuZCI+NTA8L3RleHQ+CiAgPHRleHQgeD0iNjciIHk9IjE3OSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmNzY2ZSIgdGV4dC1hbmNob3I9ImVuZCI+MzA8L3RleHQ+CiAgPCEtLSBMYWJlbHMgLS0+CiAgPHRleHQgeD0iMTE4IiB5PSIxMzUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJlYWN0YW50czwvdGV4dD4KICA8dGV4dCB4PSIzNjgiIHk9IjE2NSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmNzY2ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHJvZHVjdHM8L3RleHQ+CiAgPCEtLSBFYSBhcnJvdyAtLT4KICA8bGluZSB4MT0iMjEwIiB5MT0iNTMiIHgyPSIyMTAiIHkyPSIxNDIiIHN0cm9rZT0iI2I5MWMxYyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8dGV4dCB4PSIxOTAiIHk9IjEwMiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2I5MWMxYyIgdGV4dC1hbmNob3I9ImVuZCI+RWEoZik8L3RleHQ+CiAgPCEtLSBEZWx0YSBIIGJyYWNrZXQgLS0+CiAgPGxpbmUgeDE9IjM5NSIgeTE9IjE0NyIgeDI9IjM5NSIgeTI9IjE3MyIgc3Ryb2tlPSIjMGY3NjZlIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI0MDMiIHk9IjE2NCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmNzY2ZSI+zpRIPC90ZXh0Pgo8L3N2Zz4=", "diagramAlt": "Reaction energy profile with reactants at 50 kJ/mol, peak transition state at 140 kJ/mol, and products at 30 kJ/mol", "solution_en": "Forward activation energy Ea(f) = E(TS) − E(Reactants) = 140 − 50 = 90 kJ/mol. Enthalpy change ΔH = E(Products) − E(Reactants) = 30 − 50 = −20 kJ/mol (exothermic reaction).", "solution_hi": "अग्र सक्रियण ऊर्जा Ea(f) = संक्रमण अवस्था − अभिकारक = 140 − 50 = 90 kJ/mol। एन्थैल्पी परिवर्तन ΔH = उत्पाद − अभिकारक = 30 − 50 = −20 kJ/mol (ऊष्माक्षेपी अभिक्रिया)।", "ncertRef": "Class 12 Chemistry, Ch. 3 — Activation Energy"}, {"id": "M05", "subject": "Chemistry", "chapter": "Coordination Compounds", "difficulty": "Medium", "question_en": "What is the correct IUPAC name of the coordination compound [Co(NH₃)₅Cl]Cl₂?", "question_hi": "उपसहसंयोजन यौगिक [Co(NH₃)₅Cl]Cl₂ का सही IUPAC नाम क्या है?", "options_en": ["Chloridopentaamminecobalt(III) chloride", "Pentaamminechloridocobalt(III) chloride", "Pentaamminechloridocobalt(II) chloride", "Pentaamminecobalt(III) trichloride"], "options_hi": ["क्लोरिडोपेन्टाऐम्मीनकोबाल्ट(III) क्लोराइड", "पेन्टाऐम्मीनक्लोरिडोकोबाल्ट(III) क्लोराइड", "पेन्टाऐम्मीनक्लोरिडोकोबाल्ट(II) क्लोराइड", "पेन्टाऐम्मीनकोबाल्ट(III) ट्राइक्लोराइड"], "correctIndex": 1, "solution_en": "Ligands are named alphabetically (prefixes ignored): 'ammine' before 'chlorido'. For Co oxidation state: x + 5(0) + (−1) + 2(−1) = 0 ⇒ x = +3. So the name is Pentaamminechloridocobalt(III) chloride.", "solution_hi": "लिगैंडों के नाम वर्णानुक्रम में लिखे जाते हैं (उपसर्ग छोड़कर): 'ammine' पहले और 'chlorido' बाद में। Co की ऑक्सीकरण संख्या: x + 0 − 1 − 2 = 0 ⇒ x = +3। सही नाम: पेन्टाऐम्मीनक्लोरिडोकोबाल्ट(III) क्लोराइड।", "ncertRef": "Class 12 Chemistry, Ch. 5 — Nomenclature of Coordination Compounds"}, {"id": "M06", "subject": "Chemistry", "chapter": "Electrochemistry", "difficulty": "Easy", "question_en": "For a Daniell cell represented as Zn(s) | Zn²⁺(1 M) || Cu²⁺(1 M) | Cu(s), given E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V, what is the standard cell EMF (E°cell)?", "question_hi": "डेनियल सेल Zn(s) | Zn²⁺(1 M) || Cu²⁺(1 M) | Cu(s) के लिए, यदि E°(Zn²⁺/Zn) = −0.76 V और E°(Cu²⁺/Cu) = +0.34 V हो, तो मानक सेल विभव (E°cell) कितना होगा?", "options_en": ["+0.42 V", "−1.10 V", "+1.10 V", "−0.42 V"], "options_hi": ["+0.42 V", "−1.10 V", "+1.10 V", "−0.42 V"], "correctIndex": 2, "solution_en": "E°cell = E°(cathode) − E°(anode) = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn) = +0.34 V − (−0.76 V) = +1.10 V.", "solution_hi": "E°cell = E°(कैथोड) − E°(एनोड) = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn) = +0.34 − (−0.76) = +1.10 V।", "ncertRef": "Class 12 Chemistry, Ch. 2 — Galvanic Cells"}, {"id": "M07", "subject": "Botany", "chapter": "Cell: The Unit of Life", "difficulty": "Easy", "question_en": "Identify the correct statement regarding the semi-autonomous organelle illustrated below (showing outer membrane, inner membrane folded into cristae, circular DNA, and 70S ribosomes).", "question_hi": "नीचे दर्शाए गए अर्ध-स्वायत्त कोशिकांग (बाहरी झिल्ली, क्रिस्टी में मुड़ी आंतरिक झिल्ली, वृत्ताकार DNA तथा 70S राइबोसोम युक्त) के संदर्भ में सही कथन चुनिए।", "options_en": ["It is the site of aerobic respiration producing ATP, and possesses its own circular DNA and 70S ribosomes.", "It carries out oxygenic photosynthesis and stores starch granules.", "It contains hydrolytic enzymes active at acidic pH for intracellular digestion.", "It synthesizes glycoproteins and glycolipids exclusively for secretion."], "options_hi": ["यह वायवीय श्वसन का स्थल है जो ATP बनाता है, और इसमें स्वयं का वृत्ताकार DNA व 70S राइबोसोम होता है।", "यह ऑक्सीजनी प्रकाश संश्लेषण करता है और स्टार्च कणिकाओं का संग्रह करता है।", "इसमें अंतःकोशिकीय पाचन के लिए अम्लीय pH पर सक्रिय जल-अपघटनी एंजाइम होते हैं।", "यह केवल स्राव के लिए ग्लाइकोप्रोटीन और ग्लाइकोलिपिड का संश्लेषण करता है।"], "correctIndex": 0, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMjIwIiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjIyMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjUyMCIgaGVpZ2h0PSIyMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gT3V0ZXIgbWVtYnJhbmUgLS0+CiAgPGVsbGlwc2UgY3g9IjI2MCIgY3k9IjExMiIgcng9IjEzOCIgcnk9IjYyIiBmaWxsPSIjZmZmN2VkIiBzdHJva2U9IiNiNDUzMDkiIHN0cm9rZS13aWR0aD0iNCIvPgogIDwhLS0gSW5uZXIgbWVtYnJhbmUgd2l0aCBjcmlzdGFlIGZvbGRzIC0tPgogIDxwYXRoIGQ9Ik0gMTQyLDExMiBDIDE0Miw3NiAxNzgsNjMgMjA2LDYzIEwgMjA2LDEwMSBDIDIwNiwxMTAgMjIyLDExMCAyMjIsMTAxIEwgMjIyLDYzIEwgMjUyLDYzIEwgMjUyLDEwNiBDIDI1MiwxMTUgMjY5LDExNSAyNjksMTA2IEwgMjY5LDYzIEwgMzAyLDYzIEwgMzAyLDk3IEMgMzAyLDEwNiAzMTgsMTA2IDMxOCw5NyBMIDMxOCw2NCBDIDM1NSw2OCAzNzgsODYgMzc4LDExMiBDIDM3OCwxMzkgMzUyLDE1NyAzMTAsMTYxIEwgMzEwLDEyNyBDIDMxMCwxMTggMjk0LDExOCAyOTQsMTI3IEwgMjk0LDE2MSBMIDI2MSwxNjEgTCAyNjEsMTI0IEMgMjYxLDExNSAyNDUsMTE1IDI0NSwxMjQgTCAyNDUsMTYxIEwgMjA0LDE2MSBMIDIwNCwxMjkgQyAyMDQsMTIwIDE4OCwxMjAgMTg4LDEyOSBMIDE4OCwxNTggQyAxNTcsMTUxIDE0MiwxMzYgMTQyLDExMiBaIgogICAgICAgIGZpbGw9IiNmZWYzYzciIHN0cm9rZT0iIzBiNWQ2YiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8IS0tIENpcmN1bGFyIEROQSAtLT4KICA8Y2lyY2xlIGN4PSIxNzEiIGN5PSIxMTQiIHI9IjExIiBmaWxsPSJub25lIiBzdHJva2U9IiM2ZDI4ZDkiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSIzLDIiLz4KICA8IS0tIFJpYm9zb21lcyA3MFMgZG90cyAtLT4KICA8Y2lyY2xlIGN4PSIyMzYiIGN5PSIxMzgiIHI9IjMiIGZpbGw9IiMwZjE3MmEiLz4KICA8Y2lyY2xlIGN4PSIzMzUiIGN5PSIxMjkiIHI9IjMiIGZpbGw9IiMwZjE3MmEiLz4KICA8Y2lyY2xlIGN4PSIyODUiIGN5PSI4OSIgcj0iMyIgZmlsbD0iIzBmMTcyYSIvPgogIDwhLS0gUG9pbnRlciBsYWJlbHMgLS0+CiAgPGxpbmUgeDE9IjE2MiIgeTE9IjYwIiB4Mj0iMTIyIiB5Mj0iMzAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8dGV4dCB4PSIxMTgiIHk9IjMwIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJlbmQiPk91dGVyIG1lbWJyYW5lPC90ZXh0PgogIDxsaW5lIHgxPSIzMTIiIHkxPSI4MCIgeDI9IjM5NCIgeTI9IjM4IiBzdHJva2U9IiMwYjVkNmIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPHRleHQgeD0iMzk4IiB5PSI0MiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGI1ZDZiIj5DcmlzdGFlIChpbmZvbGRpbmdzKTwvdGV4dD4KICA8bGluZSB4MT0iMTcxIiB5MT0iMTI1IiB4Mj0iMTIwIiB5Mj0iMTg0IiBzdHJva2U9IiM2ZDI4ZDkiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPHRleHQgeD0iMTE2IiB5PSIxODgiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzZkMjhkOSIgdGV4dC1hbmNob3I9ImVuZCI+Q2lyY3VsYXIgRE5BPC90ZXh0PgogIDxsaW5lIHgxPSIzMzgiIHkxPSIxMjkiIHgyPSIzOTgiIHkyPSIxODAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8dGV4dCB4PSI0MDIiIHk9IjE4NCIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1Ij43MFMgUmlib3NvbWU8L3RleHQ+Cjwvc3ZnPg==", "diagramAlt": "Cross-section diagram of mitochondrion showing outer membrane, inner membrane cristae, circular DNA, and 70S ribosomes", "solution_en": "The diagram shows a mitochondrion. Mitochondria are the sites of aerobic respiration (producing cellular ATP), divide by fission, and contain a single circular DNA molecule, a few RNA molecules, and 70S ribosomes.", "solution_hi": "यह आरेख माइटोकॉन्ड्रिया का है। यह वायवीय श्वसन द्वारा ATP का निर्माण करता है और इसमें स्वयं का वृत्ताकार DNA, कुछ RNA तथा 70S राइबोसोम पाए जाते हैं।", "ncertRef": "Class 11 Biology, Ch. 8 — Mitochondria"}, {"id": "M08", "subject": "Botany", "chapter": "Molecular Basis of Inheritance", "difficulty": "Medium", "question_en": "According to Chargaff's rule, if a double-stranded DNA molecule contains 22% Guanine (G), what will be the percentage of Adenine (A) in that DNA?", "question_hi": "चारगाफ के नियम के अनुसार, यदि किसी द्विरज्जुकी DNA अणु में 22% ग्वानीन (G) है, तो उसमें एडिनीन (A) का प्रतिशत क्या होगा?", "options_en": ["22%", "44%", "56%", "28%"], "options_hi": ["22%", "44%", "56%", "28%"], "correctIndex": 3, "solution_en": "In double-stranded DNA, [G] = [C] and [A] = [T]. Since G = 22%, C = 22%, so G + C = 44%. The remaining 100% − 44% = 56% is equally shared by A and T. Thus, A = 56% / 2 = 28%.", "solution_hi": "द्विरज्जुकी DNA में [G] = [C] तथा [A] = [T] होता है। अतः C = 22%, तो G + C = 44%। शेष A + T = 56%, इसलिए A = 56 / 2 = 28%।", "ncertRef": "Class 12 Biology, Ch. 5 — Structure of Polynucleotide Chain"}, {"id": "M09", "subject": "Botany", "chapter": "Photosynthesis in Higher Plants", "difficulty": "Easy", "question_en": "In the C₄ (Hatch–Slack) pathway, what is the primary CO₂ acceptor present inside the mesophyll cells?", "question_hi": "C₄ (हैच-स्लैक) पथ में, पर्णमध्योतक (मीज़ोफिल) कोशिकाओं के अंदर पाया जाने वाला प्राथमिक CO₂ ग्राही क्या है?", "options_en": ["Ribulose-1,5-bisphosphate (RuBP)", "Phosphoenolpyruvate (PEP)", "Oxaloacetic acid (OAA)", "3-Phosphoglyceric acid (3-PGA)"], "options_hi": ["राइबुलोज-1,5-बाइफॉस्फेट (RuBP)", "फॉस्फोइनोल पायरुवेट (PEP)", "ऑक्सैलोऐसिटिक अम्ल (OAA)", "3-फॉस्फोग्लिसरिक अम्ल (3-PGA)"], "correctIndex": 1, "solution_en": "In C₄ plants, mesophyll cells lack RuBisCO and instead use PEP carboxylase (PEPcase). The 3-carbon molecule phosphoenolpyruvate (PEP) is the primary CO₂ acceptor, forming oxaloacetic acid (OAA) as the first stable 4-C product.", "solution_hi": "C₄ पौधों की मीज़ोफिल कोशिकाओं में प्राथमिक CO₂ ग्राही 3-कार्बन अणु फॉस्फोइनोल पायरुवेट (PEP) होता है, जो PEPcase एंजाइम की मदद से प्रथम स्थिर 4-C उत्पाद OAA बनाता है।", "ncertRef": "Class 11 Biology, Ch. 11 — The C4 Pathway"}, {"id": "M10", "subject": "Zoology", "chapter": "Breathing and Exchange of Gases", "difficulty": "Medium", "question_en": "Which set of conditions in the metabolically active tissues causes a RIGHT shift in the oxygen–haemoglobin dissociation curve (promoting dissociation of O₂)?", "question_hi": "ऊतकों में कौन-सी परिस्थितियों का समूह ऑक्सीजन-हीमोग्लोबिन वियोजन वक्र को दाईं ओर (Right shift) विस्थापित करता है?", "options_en": ["Low pCO₂, low H⁺ concentration, and low temperature", "High pO₂, low pCO₂, and high pH", "High pCO₂, high H⁺ concentration, and higher temperature", "High pO₂, low H⁺ concentration, and low temperature"], "options_hi": ["कम pCO₂, कम H⁺ सांद्रता और कम तापमान", "उच्च pO₂, कम pCO₂ और उच्च pH", "उच्च pCO₂, उच्च H⁺ सांद्रता और अधिक तापमान", "उच्च pO₂, कम H⁺ सांद्रता और कम तापमान"], "correctIndex": 2, "solution_en": "In tissues, low pO₂, high pCO₂, high H⁺ concentration (low pH), and higher temperature favor dissociation of oxygen from oxyhaemoglobin (Bohr effect), shifting the sigmoid curve to the right.", "solution_hi": "ऊतकों में उच्च pCO₂, उच्च H⁺ सांद्रता (कम pH) तथा अधिक तापमान ऑक्सीहीमोग्लोबिन के वियोजन (बोर प्रभाव) को बढ़ावा देते हैं जिससे वक्र दाईं ओर खिसक जाता है।", "ncertRef": "Class 11 Biology, Ch. 14 — Transport of Oxygen"}, {"id": "M11", "subject": "Zoology", "chapter": "Body Fluids and Circulation", "difficulty": "Easy", "question_en": "In the standard electrocardiogram (ECG) trace shown below, what electrical event of the cardiac cycle does the highlighted QRS complex represent?", "question_hi": "नीचे दर्शाए गए मानक इलेक्ट्रोकार्डियोग्राम (ECG) में रेखांकित QRS कॉम्प्लेक्स हृदय चक्र की किस विद्युतीय घटना को दर्शाता है?", "options_en": ["Depolarisation of the ventricles", "Depolarisation of the atria", "Repolarisation of the ventricles", "Repolarisation of the atria"], "options_hi": ["निलयों का विध्रुवीकरण (Depolarisation)", "आलिंदों का विध्रुवीकरण", "निलयों का पुनः ध्रुवीकरण", "आलिंदों का पुनः ध्रुवीकरण"], "correctIndex": 0, "diagram": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMTkwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE5MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIxOTAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDwhLS0gRmFpbnQgYmFzZWxpbmUgZ3JpZCAtLT4KICA8bGluZSB4MT0iMjgiIHkxPSIxMjUiIHgyPSI0MzIiIHkyPSIxMjUiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8IS0tIEVDRyBUcmFjZSAtLT4KICA8cGF0aCBkPSJNIDM1LDEyNSBMIDk1LDEyNSBRIDExMiw5NiAxMzAsMTI1IEwgMTc4LDEyNSBMIDE5MSwxNDIgTCAyMTAsMzYgTCAyMjgsMTU0IEwgMjQzLDEyNSBMIDI4OCwxMjUgUSAzMTgsNzQgMzQ4LDEyNSBMIDQyNSwxMjUiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPCEtLSBIaWdobGlnaHQgYm94IGFyb3VuZCBRUlMgLS0+CiAgPHJlY3QgeD0iMTgwIiB5PSIyNCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjE0MiIgcng9IjgiIGZpbGw9IiMwYjVkNmIiIGZpbGwtb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMGI1ZDZiIiBzdHJva2UtZGFzaGFycmF5PSI0LDMiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPCEtLSBXYXZlIGxhYmVscyAtLT4KICA8dGV4dCB4PSIxMTIiIHk9Ijk2IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QPC90ZXh0PgogIDx0ZXh0IHg9IjIxNCIgeT0iMjAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwYjVkNmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlFSUyBDb21wbGV4PC90ZXh0PgogIDx0ZXh0IHg9IjE4NCIgeT0iMTU4IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5RPC90ZXh0PgogIDx0ZXh0IHg9IjIxMCIgeT0iNTQiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzMzQxNTUiIHRleHQtYW5jaG9yPSJlbmQiPlIgPC90ZXh0PgogIDx0ZXh0IHg9IjIzNCIgeT0iMTY4IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMzM0MTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TPC90ZXh0PgogIDx0ZXh0IHg9IjMxOCIgeT0iODQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+Cjwvc3ZnPg==", "diagramAlt": "Standard ECG waveform highlighting the QRS complex between the P wave and T wave", "solution_en": "P-wave represents atrial depolarisation, the QRS complex represents ventricular depolarisation (which initiates ventricular contraction), and the T-wave represents ventricular repolarisation.", "solution_hi": "P-तरंग आलिंद के विध्रुवीकरण को, QRS कॉम्प्लेक्स निलय के विध्रुवीकरण (जो संकुचन प्रारंभ करता है) को और T-तरंग निलय के पुनः ध्रुवीकरण को दर्शाती है।", "ncertRef": "Class 11 Biology, Ch. 15 — Electrocardiograph (ECG)"}, {"id": "M12", "subject": "Zoology", "chapter": "Neural Control and Coordination", "difficulty": "Easy", "question_en": "When a neuron is in the resting state (not conducting any impulse), the axonal membrane is comparatively:", "question_hi": "जब कोई तंत्रिका कोशिका विश्रामावस्था (आवेग संचरण रहित) में होती है, तो एक्सॉन झिल्ली तुलनात्मक रूप से होती है:", "options_en": ["More permeable to Na⁺ ions and nearly impermeable to K⁺ ions", "More permeable to K⁺ ions and nearly impermeable to Na⁺ ions", "Equally permeable to both Na⁺ and K⁺ ions", "Impermeable to both Na⁺ and K⁺ ions"], "options_hi": ["Na⁺ आयनों के लिए अधिक पारगम्य और K⁺ के लिए लगभग अपारगम्य", "K⁺ आयनों के लिए अधिक पारगम्य और Na⁺ के लिए लगभग अपारगम्य", "Na⁺ और K⁺ दोनों आयनों के लिए समान रूप से पारगम्य", "Na⁺ और K⁺ दोनों आयनों के लिए अपारगम्य"], "correctIndex": 1, "solution_en": "At rest, the axonal membrane is comparatively more permeable to potassium ions (K⁺) and nearly impermeable to sodium ions (Na⁺), as well as impermeable to negatively charged proteins inside the axoplasm.", "solution_hi": "विश्रामावस्था में एक्सॉन झिल्ली K⁺ आयनों के प्रति अधिक पारगम्य और Na⁺ आयनों के प्रति लगभग अपारगम्य होती है।", "ncertRef": "Class 11 Biology, Ch. 18 — Generation and Conduction of Nerve Impulse"}]};
+
+  </script>
+  <script>
+/* IndexedDB Persistence Engine — NEET_CBT_Portal_DB
+ * Uses strictly 3 object stores: tests, attempts, mistakes_vault
+ * Zero localStorage dependency so large Base64 diagrams never hit 5MB quotas.
+ */
+(function (global) {
+  "use strict";
+
+  const DB_NAME = "NEET_CBT_Portal_DB";
+  const DB_VERSION = 1;
+  const STORES = Object.freeze({
+    TESTS: "tests",
+    ATTEMPTS: "attempts",
+    MISTAKES: "mistakes_vault",
+  });
+
+  let dbPromise = null;
+  let fallbackMemory = null;
+
+  function createMemoryFallback() {
+    return {
+      tests: new Map(),
+      attempts: new Map(),
+      mistakes_vault: new Map(),
+    };
+  }
+
+  function isLocalRestrictedOrigin() {
+    const proto = String(global.location && global.location.protocol || "").toLowerCase();
+    return proto === "content:" || proto === "file:";
+  }
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+
+    dbPromise = new Promise((resolve) => {
+      if (!("indexedDB" in global) || !global.indexedDB) {
+        fallbackMemory = createMemoryFallback();
+        resolve({ mode: "memory", db: null });
+        return;
+      }
+
+      try {
+        const req = global.indexedDB.open(DB_NAME, DB_VERSION);
+
+        req.onupgradeneeded = (event) => {
+          const db = event.target.result;
+
+          if (!db.objectStoreNames.contains(STORES.TESTS)) {
+            const testsStore = db.createObjectStore(STORES.TESTS, { keyPath: "id" });
+            testsStore.createIndex("by_updated", "updatedAt", { unique: false });
+          }
+
+          if (!db.objectStoreNames.contains(STORES.ATTEMPTS)) {
+            const attemptsStore = db.createObjectStore(STORES.ATTEMPTS, { keyPath: "attemptId" });
+            attemptsStore.createIndex("by_test", "testId", { unique: false });
+            attemptsStore.createIndex("by_date", "submittedAt", { unique: false });
+          }
+
+          if (!db.objectStoreNames.contains(STORES.MISTAKES)) {
+            const mistakesStore = db.createObjectStore(STORES.MISTAKES, { keyPath: "vaultKey" });
+            mistakesStore.createIndex("by_chapter", "chapter", { unique: false });
+            mistakesStore.createIndex("by_subject", "subject", { unique: false });
+            mistakesStore.createIndex("by_status", "lastStatus", { unique: false });
+          }
+        };
+
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => {
+            db.close();
+            dbPromise = null;
+          };
+          resolve({ mode: "indexeddb", db });
+        };
+
+        req.onerror = () => {
+          fallbackMemory = createMemoryFallback();
+          resolve({ mode: "memory", db: null });
+        };
+
+        req.onblocked = () => {
+          fallbackMemory = createMemoryFallback();
+          resolve({ mode: "memory", db: null });
+        };
+      } catch (_err) {
+        fallbackMemory = createMemoryFallback();
+        resolve({ mode: "memory", db: null });
+      }
+    });
+
+    return dbPromise;
+  }
+
+  function cloneVal(val) {
+    return val == null ? val : JSON.parse(JSON.stringify(val));
+  }
+
+  function getKeyPath(storeName) {
+    if (storeName === STORES.TESTS) return "id";
+    if (storeName === STORES.ATTEMPTS) return "attemptId";
+    return "vaultKey";
+  }
+
+  async function getAll(storeName) {
+    const { mode, db } = await openDB();
+    if (mode === "memory") {
+      return Array.from(fallbackMemory[storeName].values()).map(cloneVal);
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function getByKey(storeName, key) {
+    const { mode, db } = await openDB();
+    if (mode === "memory") {
+      const v = fallbackMemory[storeName].get(key);
+      return v ? cloneVal(v) : undefined;
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function putItem(storeName, item) {
+    const { mode, db } = await openDB();
+    if (mode === "memory") {
+      const kp = getKeyPath(storeName);
+      fallbackMemory[storeName].set(item[kp], cloneVal(item));
+      return item;
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(item);
+      tx.oncomplete = () => resolve(item);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function putMany(storeName, items) {
+    if (!items || !items.length) return;
+    const { mode, db } = await openDB();
+    if (mode === "memory") {
+      const kp = getKeyPath(storeName);
+      for (const item of items) {
+        fallbackMemory[storeName].set(item[kp], cloneVal(item));
+      }
+      return;
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      const store = tx.objectStore(storeName);
+      for (const item of items) {
+        store.put(item);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function deleteByKey(storeName, key) {
+    const { mode, db } = await openDB();
+    if (mode === "memory") {
+      fallbackMemory[storeName].delete(key);
+      return;
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function clearStore(storeName) {
+    const { mode, db } = await openDB();
+    if (mode === "memory") {
+      fallbackMemory[storeName].clear();
+      return;
+    }
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function exportAllData() {
+    const [tests, attempts, mistakes] = await Promise.all([
+      getAll(STORES.TESTS),
+      getAll(STORES.ATTEMPTS),
+      getAll(STORES.MISTAKES),
+    ]);
+    return {
+      app: "NEET_CBT_Portal",
+      dbName: DB_NAME,
+      schemaVersion: DB_VERSION,
+      exportedAt: new Date().toISOString(),
+      counts: {
+        tests: tests.length,
+        attempts: attempts.length,
+        mistakes_vault: mistakes.length,
+      },
+      data: {
+        tests,
+        attempts,
+        mistakes_vault: mistakes,
+      },
+    };
+  }
+
+  async function restoreAllData(payload, mode = "merge") {
+    const bucket = payload && payload.data ? payload.data : payload;
+    if (!bucket || typeof bucket !== "object") {
+      throw new Error("Invalid backup structure: missing data object.");
+    }
+    const tests = Array.isArray(bucket.tests) ? bucket.tests : [];
+    const attempts = Array.isArray(bucket.attempts) ? bucket.attempts : [];
+    const mistakes = Array.isArray(bucket.mistakes_vault) ? bucket.mistakes_vault : [];
+
+    if (!tests.length && !attempts.length && !mistakes.length) {
+      throw new Error("Backup file contains no tests, attempts, or mistake records.");
+    }
+
+    if (mode === "replace") {
+      await Promise.all([
+        clearStore(STORES.TESTS),
+        clearStore(STORES.ATTEMPTS),
+        clearStore(STORES.MISTAKES),
+      ]);
+    }
+
+    if (tests.length) {
+      await putMany(STORES.TESTS, tests.filter((t) => t && t.id && Array.isArray(t.questions)));
+    }
+    if (attempts.length) {
+      await putMany(STORES.ATTEMPTS, attempts.filter((a) => a && a.attemptId));
+    }
+    if (mistakes.length) {
+      await putMany(STORES.MISTAKES, mistakes.filter((m) => m && m.vaultKey));
+    }
+
+    return {
+      testsRestored: tests.length,
+      attemptsRestored: attempts.length,
+      mistakesRestored: mistakes.length,
+    };
+  }
+
+  async function getStorageEstimate() {
+    if (global.navigator && global.navigator.storage && global.navigator.storage.estimate) {
+      try {
+        const est = await global.navigator.storage.estimate();
+        return {
+          usageMB: Number(((est.usage || 0) / (1024 * 1024)).toFixed(2)),
+          quotaMB: est.quota ? Math.round(est.quota / (1024 * 1024)) : null,
+        };
+      } catch (_e) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  async function getStatus() {
+    const info = await openDB();
+    const est = await getStorageEstimate();
+    return {
+      dbName: DB_NAME,
+      mode: info.mode,
+      stores: info.db ? Array.from(info.db.objectStoreNames).sort() : Object.values(STORES).sort(),
+      isLocalRestricted: isLocalRestrictedOrigin(),
+      estimate: est,
+    };
+  }
+
+  global.CBTDB = {
+    DB_NAME,
+    STORES,
+    openDB,
+    getStatus,
+    isLocalRestrictedOrigin,
+    getAllTests: () => getAll(STORES.TESTS),
+    getTest: (id) => getByKey(STORES.TESTS, id),
+    saveTest: (test) => putItem(STORES.TESTS, test),
+    deleteTest: (id) => deleteByKey(STORES.TESTS, id),
+    getAllAttempts: () => getAll(STORES.ATTEMPTS),
+    getAttempt: (id) => getByKey(STORES.ATTEMPTS, id),
+    saveAttempt: (attempt) => putItem(STORES.ATTEMPTS, attempt),
+    deleteAttempt: (id) => deleteByKey(STORES.ATTEMPTS, id),
+    getAllMistakes: () => getAll(STORES.MISTAKES),
+    getMistake: (key) => getByKey(STORES.MISTAKES, key),
+    saveMistake: (item) => putItem(STORES.MISTAKES, item),
+    saveMistakes: (items) => putMany(STORES.MISTAKES, items),
+    deleteMistake: (key) => deleteByKey(STORES.MISTAKES, key),
+    exportAllData,
+    restoreAllData,
+  };
+})(window);
+
+  </script>
+  <script>
+/* Accessible Pure-SVG Charts Module
+ * Used in both the live Report Card and standalone downloadable HTML reports.
+ */
+(function (global) {
+  "use strict";
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderAccuracyDonutSVG(correct, wrong, unattempted, accuracyPct) {
+    const total = Math.max(1, correct + wrong + unattempted);
+    const r = 64;
+    const cx = 92;
+    const cy = 92;
+    const circ = 2 * Math.PI * r;
+
+    const segs = [
+      { label: "Correct", value: correct, color: "#0f766e" },
+      { label: "Wrong", value: wrong, color: "#b91c1c" },
+      { label: "Unattempted", value: unattempted, color: "#cbd5e1" },
+    ];
+
+    let offset = 0;
+    const arcs = segs
+      .filter((s) => s.value > 0)
+      .map((s) => {
+        const len = (s.value / total) * circ;
+        const arc = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="20"
+          stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"
+          transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += len;
+        return arc;
+      })
+      .join("");
+
+    const accLabel = `${Math.round(accuracyPct)}%`;
+
+    return `
+<svg class="chart-svg chart-donut" viewBox="0 0 184 184" width="184" height="184" role="img"
+     aria-label="Attempt breakdown: ${correct} correct, ${wrong} wrong, ${unattempted} unattempted. Accuracy ${accLabel}.">
+  <title>Attempt breakdown donut chart</title>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="20"/>
+  ${arcs}
+  <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif">${esc(accLabel)}</text>
+  <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569" font-family="system-ui, -apple-system, sans-serif">ACCURACY</text>
+</svg>`.trim();
+  }
+
+  function renderQuadrantScatterSVG(quadrantPoints, thresholdSec) {
+    const W = 520;
+    const H = 290;
+    const padL = 52;
+    const padR = 24;
+    const padT = 30;
+    const padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const midX = padL + plotW / 2;
+    const midY = padT + plotH / 2;
+    const tBench = Math.max(15, Number(thresholdSec) || 60);
+    const maxObserved = quadrantPoints.reduce((m, p) => Math.max(m, Number(p.timeSpentSec) || 0), 0);
+    const maxTime = Math.max(tBench * 2, Math.ceil(maxObserved / 10) * 10 + 10);
+
+    function mapX(sec) {
+      const clamped = Math.max(0, Math.min(maxTime, sec));
+      if (clamped <= tBench) {
+        return padL + (clamped / tBench) * (plotW / 2);
+      }
+      return midX + ((clamped - tBench) / Math.max(1, maxTime - tBench)) * (plotW / 2);
+    }
+
+    function deterministicJitter(idx, spread) {
+      return (((idx * 37) % 11) - 5) / 5 * spread;
+    }
+
+    const dots = quadrantPoints
+      .map((pt, idx) => {
+        const x = Math.max(padL + 10, Math.min(W - padR - 10, mapX(pt.timeSpentSec || 0)));
+        const isCorrect = pt.status === "correct";
+        const isWrong = pt.status === "wrong";
+        const baseY = isCorrect ? padT + plotH * 0.25 : isWrong ? padT + plotH * 0.70 : padT + plotH * 0.87;
+        const y = Math.max(padT + 14, Math.min(H - padB - 12, baseY + deterministicJitter(idx, 18)));
+        const fill = isCorrect ? "#0f766e" : isWrong ? "#b91c1c" : "#64748b";
+        const statusText = isCorrect ? "Correct" : isWrong ? "Wrong" : "Unattempted";
+        const qNum = pt.qNumber != null ? pt.qNumber : idx + 1;
+        return `<g class="quad-dot">
+          <title>Q${esc(qNum)} (${esc(pt.chapter || pt.subject || "")}): ${statusText} in ${esc(pt.timeSpentSec || 0)}s — ${esc(pt.quadrantLabel || "")}</title>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${fill}" fill-opacity="0.9" stroke="#ffffff" stroke-width="2"/>
+          <text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, sans-serif">${esc(qNum)}</text>
+        </g>`;
+      })
+      .join("");
+
+    return `
+<svg class="chart-svg chart-quadrant" viewBox="0 0 ${W} ${H}" width="100%" role="img"
+     aria-label="Time versus accuracy quadrant scatter plot split at ${tBench} seconds benchmark across ${quadrantPoints.length} questions.">
+  <title>Time vs Accuracy Quadrant Plot</title>
+  <!-- Quadrant tinted backgrounds -->
+  <rect x="${padL}" y="${padT}" width="${plotW / 2}" height="${plotH / 2}" fill="#ecfdf5"/>
+  <rect x="${midX}" y="${padT}" width="${plotW / 2}" height="${plotH / 2}" fill="#eff6ff"/>
+  <rect x="${padL}" y="${midY}" width="${plotW / 2}" height="${plotH / 2}" fill="#fffbeb"/>
+  <rect x="${midX}" y="${midY}" width="${plotW / 2}" height="${plotH / 2}" fill="#fef2f2"/>
+  <!-- Outer frame & axes -->
+  <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="${midX}" y1="${padT}" x2="${midX}" y2="${H - padB}" stroke="#475569" stroke-dasharray="5,4" stroke-width="1.5"/>
+  <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="#475569" stroke-dasharray="5,4" stroke-width="1.5"/>
+  <!-- Quadrant corner headers -->
+  <text x="${padL + 10}" y="${padT + 16}" font-size="10.5" font-weight="700" fill="#065f46" font-family="system-ui, sans-serif">FAST &amp; RIGHT · Mastered</text>
+  <text x="${W - padR - 10}" y="${padT + 16}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1e40af" font-family="system-ui, sans-serif">SLOW &amp; RIGHT · Build Speed</text>
+  <text x="${padL + 10}" y="${H - padB - 8}" font-size="10.5" font-weight="700" fill="#92400e" font-family="system-ui, sans-serif">FAST &amp; WRONG/SKIP · Silly Mistake</text>
+  <text x="${W - padR - 10}" y="${H - padB - 8}" text-anchor="end" font-size="10.5" font-weight="700" fill="#991b1b" font-family="system-ui, sans-serif">SLOW &amp; WRONG/SKIP · Concept Gap</text>
+  <!-- Y-axis labels -->
+  <text x="${padL - 8}" y="${padT + plotH * 0.25 + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#0f766e" font-family="system-ui, sans-serif">Right</text>
+  <text x="${padL - 8}" y="${padT + plotH * 0.76}" text-anchor="end" font-size="11" font-weight="700" fill="#b91c1c" font-family="system-ui, sans-serif">Miss</text>
+  <!-- X-axis ticks -->
+  <text x="${padL}" y="${H - padB + 17}" text-anchor="start" font-size="10.5" fill="#475569" font-family="system-ui, sans-serif">0s</text>
+  <text x="${midX}" y="${H - padB + 17}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" font-family="system-ui, sans-serif">${esc(tBench)}s benchmark</text>
+  <text x="${W - padR}" y="${H - padB + 17}" text-anchor="end" font-size="10.5" fill="#475569" font-family="system-ui, sans-serif">${esc(maxTime)}s+</text>
+  <text x="${padL + plotW / 2}" y="${H - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155" font-family="system-ui, sans-serif">Time Spent per Question (seconds)</text>
+  <!-- Question dots -->
+  ${dots}
+</svg>`.trim();
+  }
+
+  function renderChapterBarsSVG(chapterBreakdown) {
+    const rows = Array.isArray(chapterBreakdown) ? chapterBreakdown : [];
+    if (!rows.length) return "";
+    const rowH = 38;
+    const labelW = 236;
+    const barAreaW = 204;
+    const valW = 76;
+    const W = labelW + barAreaW + valW + 14;
+    const H = Math.max(60, rows.length * rowH + 22);
+
+    const bars = rows
+      .map((r, i) => {
+        const y = 10 + i * rowH;
+        const pct = Math.max(0, Math.min(100, Math.round(r.accuracyPct || 0)));
+        const fill = pct >= 75 ? "#0f766e" : pct >= 45 ? "#b45309" : "#b91c1c";
+        const barW = (pct / 100) * barAreaW;
+        const chName = String(r.chapter || r.subject || "General");
+        const shortName = chName.length > 32 ? chName.slice(0, 30) + "…" : chName;
+        return `<g>
+          <text x="${labelW - 10}" y="${y + 18}" text-anchor="end" font-size="11.5" font-weight="600" fill="#1e293b" font-family="system-ui, sans-serif">${esc(shortName)}</text>
+          <rect x="${labelW}" y="${y + 5}" width="${barAreaW}" height="18" rx="6" fill="#e2e8f0"/>
+          <rect x="${labelW}" y="${y + 5}" width="${barW.toFixed(1)}" height="18" rx="6" fill="${fill}"/>
+          <text x="${labelW + barAreaW + 10}" y="${y + 18}" font-size="11.5" font-weight="700" fill="#0f172a" font-family="system-ui, sans-serif">${pct}% (${r.correct}/${r.total})</text>
+        </g>`;
+      })
+      .join("");
+
+    return `
+<svg class="chart-svg chart-bars" viewBox="0 0 ${W} ${H}" width="100%" role="img"
+     aria-label="Chapter accuracy bar chart across ${rows.length} chapters.">
+  <title>Chapter Accuracy Breakdown</title>
+  ${bars}
+</svg>`.trim();
+  }
+
+  global.CBTCharts = {
+    escapeHtml: esc,
+    renderAccuracyDonutSVG,
+    renderQuadrantScatterSVG,
+    renderChapterBarsSVG,
+  };
+})(window);
+
+  </script>
+  <script>
+/* Bulletproof Report Card Export & Web Share API Module
+ * Generates self-contained, light-theme printable HTML reports with inline SVGs,
+ * full bilingual solutions, and embedded Base64 diagrams.
+ */
+(function (global) {
+  "use strict";
+
+  const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+  function esc(str) {
+    return global.CBTCharts.escapeHtml(str);
+  }
+
+  function safeFilename(raw) {
+    return String(raw || "NEET_Test")
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "")
+      .slice(0, 48) || "NEET_Test";
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    if (m >= 60) {
+      const h = Math.floor(m / 60);
+      return `${h}h ${m % 60}m ${rem}s`;
+    }
+    return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+  }
+
+  function safeImgSrc(src) {
+    if (!src || typeof src !== "string") return "";
+    const trimmed = src.trim();
+    if (/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,[a-zA-Z0-9+/=\s]+$/.test(trimmed)) {
+      return trimmed;
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    return "";
+  }
+
+  function buildStandaloneReportHTML(attempt) {
+    const dateObj = new Date(attempt.submittedAt || Date.now());
+    const dateStr = dateObj.toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+
+    const donutSvg = global.CBTCharts.renderAccuracyDonutSVG(
+      attempt.correctCount,
+      attempt.wrongCount,
+      attempt.unattemptedCount,
+      attempt.accuracyPct
+    );
+    const quadSvg = global.CBTCharts.renderQuadrantScatterSVG(
+      attempt.quadrantData || [],
+      attempt.timeBenchmarkSec || 60
+    );
+    const barsSvg = global.CBTCharts.renderChapterBarsSVG(attempt.chapterBreakdown || []);
+
+    const topicRows = (attempt.chapterBreakdown || [])
+      .map(
+        (row) => `
+      <tr>
+        <td><strong>${esc(row.chapter)}</strong><br><span class="muted">${esc(row.subject)}</span></td>
+        <td class="num">${row.total}</td>
+        <td class="num pos">${row.correct}</td>
+        <td class="num neg">${row.wrong}</td>
+        <td class="num">${row.unattempted}</td>
+        <td class="num"><strong>${Math.round(row.accuracyPct)}%</strong></td>
+        <td class="num">${row.avgTimeSec}s</td>
+      </tr>`
+      )
+      .join("");
+
+    const questions = attempt.questionSnapshot || [];
+    const responses = attempt.responses || {};
+    const times = attempt.timeSpentByQ || {};
+    const qDataById = new Map((attempt.quadrantData || []).map((q) => [q.questionId, q]));
+
+    const reviewItems = questions
+      .map((q, idx) => {
+        const chosen = responses[q.id];
+        const hasChosen = chosen !== undefined && chosen !== null && chosen !== -1;
+        const isCorrect = hasChosen && chosen === q.correctIndex;
+        const status = !hasChosen ? "unattempted" : isCorrect ? "correct" : "wrong";
+        return { q, idx, chosen, hasChosen, isCorrect, status };
+      })
+      .filter((item) => item.status === "wrong" || item.status === "unattempted");
+
+    const mistakeCardsHtml = reviewItems.length
+      ? reviewItems
+          .map(({ q, idx, chosen, hasChosen, status }) => {
+            const quad = qDataById.get(q.id) || {};
+            const timeSec = Math.round(times[q.id] || 0);
+            const badgeClass = status === "wrong" ? "pill-wrong" : "pill-skip";
+            const badgeText = status === "wrong" ? "WRONG" : "UNATTEMPTED";
+            const markText = status === "wrong" ? `${attempt.marksWrong ?? -1}` : "0";
+            const userAnsLabel = hasChosen
+              ? `${OPTION_LETTERS[chosen] || chosen}. ${(q.options_en || [])[chosen] || ""}`
+              : "Not Attempted";
+            const correctAnsLabel = `${OPTION_LETTERS[q.correctIndex] || "A"}. ${(q.options_en || [])[q.correctIndex] || ""}`;
+            const imgSrc = safeImgSrc(q.diagram);
+
+            const optsHtml = (q.options_en || [])
+              .map((optEn, oi) => {
+                const optHi = (q.options_hi || [])[oi];
+                const isRight = oi === q.correctIndex;
+                const isPicked = hasChosen && oi === chosen;
+                const cls = isRight ? "opt-right" : isPicked ? "opt-picked-wrong" : "";
+                const tag = isRight
+                  ? `<span class="opt-tag tag-right">Correct Answer</span>`
+                  : isPicked
+                  ? `<span class="opt-tag tag-wrong">Your Answer</span>`
+                  : "";
+                return `<li class="${cls}">
+                  <span class="opt-letter">${OPTION_LETTERS[oi]}</span>
+                  <div class="opt-text">
+                    <div>${esc(optEn)}</div>
+                    ${optHi && optHi !== optEn ? `<div class="hi">${esc(optHi)}</div>` : ""}
+                  </div>
+                  ${tag}
+                </li>`;
+              })
+              .join("");
+
+            return `
+      <article class="q-card">
+        <div class="q-head">
+          <div class="q-meta">
+            <span class="q-num">Q${idx + 1}</span>
+            <span class="pill ${badgeClass}">${badgeText}</span>
+            <span class="chip">${esc(q.subject)}</span>
+            <span class="chip">${esc(q.chapter)}</span>
+          </div>
+          <div class="q-stats">
+            <span>Marks: <strong>${esc(markText)}</strong></span>
+            <span>Time: <strong>${timeSec}s</strong></span>
+            ${quad.quadrantLabel ? `<span class="chip-quad">${esc(quad.quadrantLabel)}</span>` : ""}
+          </div>
+        </div>
+        <div class="q-stem">
+          <p class="en">${esc(q.question_en)}</p>
+          ${q.question_hi && q.question_hi !== q.question_en ? `<p class="hi" lang="hi">${esc(q.question_hi)}</p>` : ""}
+        </div>
+        ${
+          imgSrc
+            ? `<figure class="q-diagram"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}" /></figure>`
+            : ""
+        }
+        <ul class="opts">${optsHtml}</ul>
+        <div class="ans-compare">
+          <div><span class="muted">Your Answer:</span> <strong>${esc(userAnsLabel)}</strong></div>
+          <div><span class="muted">Correct Answer:</span> <strong class="pos">${esc(correctAnsLabel)}</strong></div>
+        </div>
+        <div class="solution">
+          <h4>Bilingual Solution &amp; Explanation</h4>
+          <p class="en">${esc(q.solution_en || "No explanation provided.")}</p>
+          ${
+            q.solution_hi && q.solution_hi !== q.solution_en
+              ? `<p class="hi" lang="hi">${esc(q.solution_hi)}</p>`
+              : ""
+          }
+          ${q.ncertRef ? `<p class="ref">Source: ${esc(q.ncertRef)}</p>` : ""}
+        </div>
+      </article>`;
+          })
+          .join("\n")
+      : `<div class="perfect-box">
+          <h3>Outstanding — Zero Wrong or Unattempted Questions!</h3>
+          <p>You answered every question in this test accurately. Keep revising high-yield NCERT concepts.</p>
+        </div>`;
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report — ${esc(attempt.testTitle)} (${esc(dateStr)})</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    font-family: system-ui, -apple-system, 'Noto Sans Devanagari', 'Segoe UI', Roboto, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
+    border-bottom: 2px solid #0b5d6b; padding-bottom: 16px; margin-bottom: 20px;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.45rem; color: #0f172a; }
+  .subtitle { color: #475569; font-size: 0.9rem; margin: 0; }
+  .score-badge {
+    background: #e6f3f5; border: 1.5px solid #0b5d6b; border-radius: 12px;
+    padding: 10px 18px; text-align: center; min-width: 150px;
+  }
+  .score-badge .big { font-size: 1.8rem; font-weight: 800; color: #0b5d6b; line-height: 1.1; }
+  .score-badge .lbl { font-size: 0.72rem; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 10px; margin-bottom: 22px;
+  }
+  .kpi {
+    border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc;
+  }
+  .kpi .v { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi .k { font-size: 0.76rem; color: #475569; font-weight: 600; }
+  .pos { color: #0f766e; }
+  .neg { color: #b91c1c; }
+  .muted { color: #64748b; font-size: 0.84rem; }
+  h2 { font-size: 1.15rem; margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; color: #0b5d6b; }
+  .charts-grid { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; margin-bottom: 18px; }
+  .chart-box {
+    border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; background: #ffffff;
+    text-align: center; break-inside: avoid;
+  }
+  .chart-svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 20px; font-size: 0.9rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+  td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; }
+  .q-card {
+    border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    background: #ffffff; break-inside: avoid; page-break-inside: avoid;
+  }
+  .q-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .q-meta, .q-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.82rem; }
+  .q-num { font-weight: 800; color: #0b5d6b; background: #e6f3f5; padding: 2px 8px; border-radius: 6px; }
+  .pill { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: .03em; }
+  .pill-wrong { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .pill-skip { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .chip, .chip-quad { background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
+  .q-stem p { margin: 0 0 8px; font-size: 0.96rem; }
+  .hi { color: #334155; font-size: 0.92rem; }
+  .q-diagram { margin: 10px 0; text-align: center; }
+  .q-diagram img { max-width: 100%; max-height: 240px; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+  .opts { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+  .opts li {
+    display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+    border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem;
+  }
+  .opt-right { background: #ecfdf5; border-color: #0f766e !important; }
+  .opt-picked-wrong { background: #fef2f2; border-color: #b91c1c !important; }
+  .opt-letter { font-weight: 800; min-width: 22px; color: #0f172a; }
+  .opt-text { flex: 1; }
+  .opt-tag { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .tag-right { background: #0f766e; color: #fff; }
+  .tag-wrong { background: #b91c1c; color: #fff; }
+  .ans-compare {
+    display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 12px; background: #f8fafc;
+    border-radius: 8px; font-size: 0.86rem; margin: 8px 0;
+  }
+  .solution {
+    background: #f0f9ff; border-left: 4px solid #0b5d6b; border-radius: 6px;
+    padding: 10px 14px; margin-top: 8px;
+  }
+  .solution h4 { margin: 0 0 6px; font-size: 0.84rem; text-transform: uppercase; color: #0b5d6b; letter-spacing: .04em; }
+  .solution p { margin: 0 0 6px; font-size: 0.88rem; }
+  .solution .ref { margin: 6px 0 0; font-size: 0.78rem; color: #475569; font-weight: 600; }
+  .perfect-box { background: #ecfdf5; border: 1.5px solid #0f766e; border-radius: 12px; padding: 20px; text-align: center; }
+  .print-bar { margin-bottom: 16px; text-align: right; }
+  .btn-print { background: #0b5d6b; color: #fff; border: 0; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 0.78rem; color: #64748b; text-align: center; }
+  @media (max-width: 680px) { .charts-grid { grid-template-columns: 1fr; } }
+  @media print {
+    .print-bar { display: none !important; }
+    body { padding: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="print-bar">
+    <button type="button" class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <header>
+    <div>
+      <h1>${esc(attempt.testTitle)}</h1>
+      <p class="subtitle">NEET CBT Performance Report · Submitted ${esc(dateStr)}</p>
+    </div>
+    <div class="score-badge">
+      <div class="big">${attempt.score} / ${attempt.maxScore}</div>
+      <div class="lbl">Final Score</div>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="v pos">${Math.round(attempt.accuracyPct)}%</div><div class="k">Accuracy</div></div>
+    <div class="kpi"><div class="v">${Math.round(attempt.attemptRatePct)}%</div><div class="k">Attempt Rate</div></div>
+    <div class="kpi"><div class="v pos">${attempt.correctCount}</div><div class="k">Correct (+${attempt.marksCorrect ?? 4})</div></div>
+    <div class="kpi"><div class="v neg">${attempt.wrongCount}</div><div class="k">Wrong (${attempt.marksWrong ?? -1})</div></div>
+    <div class="kpi"><div class="v">${attempt.unattemptedCount}</div><div class="k">Unattempted</div></div>
+    <div class="kpi"><div class="v">${esc(formatDuration(attempt.timeUsedSec))}</div><div class="k">Time Used</div></div>
+  </section>
+
+  <h2>Performance Charts</h2>
+  <div class="charts-grid">
+    <div class="chart-box">${donutSvg}</div>
+    <div class="chart-box">${quadSvg}</div>
+  </div>
+  ${barsSvg ? `<div class="chart-box" style="margin-bottom:18px;">${barsSvg}</div>` : ""}
+
+  <h2>Topic &amp; Chapter Breakdown</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Chapter / Subject</th>
+        <th class="num">Total</th>
+        <th class="num">Correct</th>
+        <th class="num">Wrong</th>
+        <th class="num">Skipped</th>
+        <th class="num">Accuracy</th>
+        <th class="num">Avg Time</th>
+      </tr>
+    </thead>
+    <tbody>${topicRows}</tbody>
+  </table>
+
+  <h2>Wrong &amp; Unattempted Questions (${reviewItems.length})</h2>
+  <p class="muted" style="margin-top:-6px;">Full bilingual solutions and diagrams for focused revision.</p>
+  ${mistakeCardsHtml}
+
+  <footer>Generated by NEET CBT Portal · Self-contained offline report (no internet required).</footer>
+</div>
+</body>
+</html>`;
+  }
+
+  function triggerBlobDownload(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return blob;
+  }
+
+  function buildReportFilename(attempt) {
+    const dateIso = new Date(attempt.submittedAt || Date.now()).toISOString().slice(0, 10);
+    return `Report_${safeFilename(attempt.testTitle)}_${dateIso}.html`;
+  }
+
+  function downloadReportCardHTML(attempt) {
+    const html = buildStandaloneReportHTML(attempt);
+    const filename = buildReportFilename(attempt);
+    triggerBlobDownload(html, filename, "text/html;charset=utf-8");
+    return filename;
+  }
+
+  async function shareReportCardHTML(attempt) {
+    const html = buildStandaloneReportHTML(attempt);
+    const filename = buildReportFilename(attempt);
+    const file = new File([html], filename, { type: "text/html" });
+
+    if (
+      global.navigator &&
+      typeof global.navigator.share === "function" &&
+      typeof global.navigator.canShare === "function" &&
+      global.navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await global.navigator.share({
+          title: `NEET Report — ${attempt.testTitle}`,
+          text: `Score: ${attempt.score}/${attempt.maxScore} | Accuracy: ${Math.round(attempt.accuracyPct)}%`,
+          files: [file],
+        });
+        return { shared: true, filename };
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          return { shared: false, cancelled: true, filename };
+        }
+      }
+    }
+
+    // Reliable fallback: download the HTML file directly
+    triggerBlobDownload(html, filename, "text/html;charset=utf-8");
+    return { shared: false, fallbackDownload: true, filename };
+  }
+
+  function downloadBackupJSON(backupObj) {
+    const dateIso = new Date().toISOString().slice(0, 10);
+    const filename = `NEET_CBT_Backup_${dateIso}.json`;
+    const jsonText = JSON.stringify(backupObj, null, 2);
+    triggerBlobDownload(jsonText, filename, "application/json;charset=utf-8");
+    return filename;
+  }
+
+  global.CBTExport = {
+    OPTION_LETTERS,
+    safeFilename,
+    safeImgSrc,
+    formatDuration,
+    buildStandaloneReportHTML,
+    buildReportFilename,
+    downloadReportCardHTML,
+    shareReportCardHTML,
+    downloadBackupJSON,
+  };
+})(window);
+
+  </script>
+  <script>
+/* NEET CBT Portal — Core Application Controller
+ * Persistent IndexedDB history, flexible JSON test importer, full CBT exam engine,
+ * Mistake Vault practice loop, and interactive Performance Report Card.
+ */
+(function () {
+  "use strict";
+
+  const OPTION_LETTERS = window.CBTExport.OPTION_LETTERS;
+  const esc = window.CBTCharts.escapeHtml;
+  const safeImgSrc = window.CBTExport.safeImgSrc;
+  const fmtDur = window.CBTExport.formatDuration;
+
+  const state = {
+    view: "dashboard", // dashboard | exam | report
+    activeTab: "tests", // tests | history | mistakes
+    tests: [],
+    attempts: [],
+    mistakes: [],
+    language: "both", // both | en | hi
+    exam: null,
+    report: null,
+    reportFilter: "all",
+    reportChapter: "ALL",
+    historyQuery: "",
+    vaultChapter: "ALL",
+    vaultStatus: "ACTIVE",
+    dbStatus: null,
+    timerHandle: null,
+    confirmCallback: null,
+  };
+
+  /* -------------------- Utilities -------------------- */
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function showToast(msg, kind = "info") {
+    const host = $("toast-container");
+    if (!host) return;
+    const el = document.createElement("div");
+    el.className = `toast ${kind}`;
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  function formatDateTime(iso) {
+    try {
+      return new Date(iso).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch (_e) {
+      return String(iso || "");
+    }
+  }
+
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+  }
+
+  function safeSlug(text) {
+    return (
+      String(text || "test")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "")
+        .slice(0, 40) || "test"
+    );
+  }
+
+  function normalizeDiagram(rawDiagram) {
+    if (!rawDiagram || typeof rawDiagram !== "string") return "";
+    const trimmed = rawDiagram.trim();
+    if (/^data:image\//i.test(trimmed)) return safeImgSrc(trimmed);
+    if (/^https?:\/\//i.test(trimmed)) return safeImgSrc(trimmed);
+    if (/^<svg[\s>]/i.test(trimmed)) {
+      if (/<script/i.test(trimmed) || /\bon\w+\s*=/i.test(trimmed) || /javascript:/i.test(trimmed)) {
+        return "";
+      }
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(trimmed)));
+        return `data:image/svg+xml;base64,${b64}`;
+      } catch (_e) {
+        return "";
+      }
+    }
+    if (/^[a-zA-Z0-9+/=\s]{40,}$/.test(trimmed)) {
+      return safeImgSrc(`data:image/png;base64,${trimmed.replace(/\s+/g, "")}`);
+    }
+    return "";
+  }
+
+  function normalizeOptions(rawOpts) {
+    if (Array.isArray(rawOpts)) {
+      return rawOpts.map((o) => (typeof o === "object" && o !== null ? String(o.text ?? o.label ?? "") : String(o)));
+    }
+    if (rawOpts && typeof rawOpts === "object") {
+      return OPTION_LETTERS.filter((k) => rawOpts[k] !== undefined || rawOpts[k.toLowerCase()] !== undefined).map((k) =>
+        String(rawOpts[k] !== undefined ? rawOpts[k] : rawOpts[k.toLowerCase()])
+      );
+    }
+    return [];
+  }
+
+  function resolveCorrectIndex(rawCorrect, optionsEn) {
+    if (typeof rawCorrect === "number" && Number.isInteger(rawCorrect)) {
+      if (rawCorrect >= 0 && rawCorrect < optionsEn.length) return rawCorrect;
+      if (rawCorrect >= 1 && rawCorrect <= optionsEn.length) return rawCorrect - 1;
+    }
+    if (typeof rawCorrect === "string") {
+      const clean = rawCorrect.trim();
+      const letterIdx = OPTION_LETTERS.indexOf(clean.toUpperCase());
+      if (letterIdx >= 0 && letterIdx < optionsEn.length) return letterIdx;
+      const num = parseInt(clean, 10);
+      if (!Number.isNaN(num) && num >= 1 && num <= optionsEn.length) return num - 1;
+      const matchIdx = optionsEn.findIndex((o) => o.trim().toLowerCase() === clean.toLowerCase());
+      if (matchIdx >= 0) return matchIdx;
+    }
+    return 0;
+  }
+
+  function normalizeTestPayload(raw, fallbackTitle) {
+    const isArr = Array.isArray(raw);
+    const list = isArr ? raw : raw && Array.isArray(raw.questions) ? raw.questions : [];
+    if (!list.length) {
+      throw new Error("No questions array found. Expected { title, questions: [...] } or an array of question objects.");
+    }
+
+    const title = (!isArr && (raw.title || raw.name || raw.testName)) || fallbackTitle || "Imported NEET Test";
+    const idBase = (!isArr && (raw.id || raw.test_id || raw.testId)) || `${safeSlug(title)}_${Date.now().toString(36)}`;
+    const marksCorrect = Number(!isArr && (raw.marksCorrect ?? raw.marks_correct ?? raw.positiveMarks)) || 4;
+    const rawWrong = !isArr ? (raw.marksWrong ?? raw.marks_wrong ?? raw.negativeMarks) : undefined;
+    const marksWrong = rawWrong !== undefined ? (Number(rawWrong) > 0 ? -Number(rawWrong) : Number(rawWrong)) : -1;
+    const durationMinutes =
+      Number(!isArr && (raw.durationMinutes ?? raw.duration_minutes ?? raw.duration ?? raw.time_minutes)) ||
+      Math.max(5, Math.ceil(list.length * 1.2));
+
+    const questions = list.map((item, idx) => {
+      const optsEn = normalizeOptions(item.options_en || item.options || item.choices);
+      const optsHi = normalizeOptions(item.options_hi || []);
+      const finalOptsEn = optsEn.length >= 2 ? optsEn : ["Option A", "Option B", "Option C", "Option D"];
+      const rawAns = item.correctIndex ?? item.correct_index ?? item.correct ?? item.answer ?? item.ans ?? 0;
+      const qEn =
+        item.question_en ||
+        item.question ||
+        item.stem_en ||
+        item.stem ||
+        item.text ||
+        (item.prompt && (item.prompt.en || item.prompt)) ||
+        `Question ${idx + 1}`;
+      const qHi = item.question_hi || item.hindi || item.stem_hi || (item.prompt && item.prompt.hi) || "";
+      const solObj = typeof item.solution === "object" && item.solution !== null ? item.solution : null;
+      const solEn =
+        item.solution_en ||
+        item.explanation_en ||
+        item.explanation ||
+        (solObj ? solObj.en || solObj.text || "" : typeof item.solution === "string" ? item.solution : "");
+      const solHi = item.solution_hi || item.explanation_hi || (solObj ? solObj.hi || "" : "");
+
+      return {
+        id: String(item.id || `Q${idx + 1}`),
+        subject: String(item.subject || "General"),
+        chapter: String(item.chapter || item.topic || item.subject || "Mixed Chapters"),
+        difficulty: String(item.difficulty || "Medium"),
+        question_en: String(qEn),
+        question_hi: String(qHi),
+        options_en: finalOptsEn,
+        options_hi: optsHi.length === finalOptsEn.length ? optsHi : finalOptsEn.map(() => ""),
+        correctIndex: resolveCorrectIndex(rawAns, finalOptsEn),
+        diagram: normalizeDiagram(item.diagram || item.diagram_base64 || item.image || item.figure || ""),
+        diagramAlt: String(item.diagramAlt || item.diagram_alt || `${item.chapter || "Question"} diagram`),
+        solution_en: String(solEn),
+        solution_hi: String(solHi),
+        ncertRef: String(item.ncertRef || item.ncert_ref || item.reference || ""),
+      };
+    });
+
+    return {
+      id: String(idBase),
+      title: String(title),
+      subtitle: String((!isArr && (raw.subtitle || raw.description)) || `${questions.length} Questions · Custom Test`),
+      durationMinutes,
+      marksCorrect,
+      marksWrong,
+      isBuiltIn: Boolean(!isArr && raw.isBuiltIn),
+      updatedAt: new Date().toISOString(),
+      questions,
+    };
+  }
+
+  function setupDialogFallbacks() {
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = outside(e, dialog);
+        });
+        dialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && outside(e, dialog)) dialog.close();
+        });
+      }
+    }
+
+    for (const dialog of document.querySelectorAll("dialog")) {
+      dialog.addEventListener("close", () => {
+        if (dialog.id === "dlg-submit") {
+          const val = dialog.returnValue;
+          dialog.returnValue = "";
+          if (val === "submit") finalizeAndSubmitExam();
+        } else if (dialog.id === "dlg-confirm") {
+          const val = dialog.returnValue;
+          dialog.returnValue = "";
+          const cb = state.confirmCallback;
+          state.confirmCallback = null;
+          if (val === "confirm" && typeof cb === "function") cb();
+        } else {
+          dialog.returnValue = "";
+        }
+      });
+    }
+  }
+
+  function askConfirm(title, message, onConfirm) {
+    $("dlg-confirm-title").textContent = title;
+    $("dlg-confirm-message").textContent = message;
+    state.confirmCallback = onConfirm;
+    $("dlg-confirm").showModal();
+  }
+
+  /* -------------------- View Switching & Tabs -------------------- */
+  function showView(viewName) {
+    state.view = viewName;
+    document.body.classList.toggle("exam-mode", viewName === "exam");
+    $("view-dashboard").hidden = viewName !== "dashboard";
+    $("view-exam").hidden = viewName !== "exam";
+    $("view-report").hidden = viewName !== "report";
+
+    const titleMap = {
+      dashboard: "NEET CBT Portal — Dashboard",
+      exam: state.exam ? `${state.exam.test.title} | NEET CBT` : "Live Test | NEET CBT",
+      report: state.report ? `Report: ${state.report.testTitle} | NEET CBT` : "Report Card | NEET CBT",
+    };
+    document.title = titleMap[viewName] || "NEET CBT Portal";
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    if (viewName === "dashboard") {
+      stopExamTimer();
+      renderDashboard();
+      const h = $("view-dashboard").querySelector("h1");
+      if (h) h.focus({ preventScroll: true });
+    } else if (viewName === "report") {
+      stopExamTimer();
+      renderReportView();
+      const h = $("report-title");
+      if (h) h.focus({ preventScroll: true });
+    } else if (viewName === "exam") {
+      const h = $("exam-title");
+      if (h) h.focus({ preventScroll: true });
+    }
+  }
+
+  function selectTab(tabName, moveFocus = false) {
+    state.activeTab = tabName;
+    const map = [
+      ["tests", "tab-tests", "panel-tests"],
+      ["history", "tab-history", "panel-history"],
+      ["mistakes", "tab-mistakes", "panel-mistakes"],
+    ];
+    for (const [key, btnId, panelId] of map) {
+      const btn = $(btnId);
+      const panel = $(panelId);
+      const active = key === tabName;
+      btn.setAttribute("aria-selected", String(active));
+      btn.tabIndex = active ? 0 : -1;
+      panel.hidden = !active;
+      if (active) {
+        btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (moveFocus) btn.focus();
+      }
+    }
+  }
+
+  /* -------------------- Data Hydration & Seeding -------------------- */
+  async function loadAllData() {
+    state.dbStatus = await window.CBTDB.getStatus();
+    updateDBStatusBadge();
+
+    let tests = await window.CBTDB.getAllTests();
+    const hasMaster = tests.some((t) => t.id === "neet_master_mix_01" || t.isBuiltIn);
+
+    if (!hasMaster) {
+      let seededRaw = null;
+      /* Self-contained single-file build: uses inline window.SEED_MASTER_TEST to avoid 404s. */
+      if (!seededRaw && window.SEED_MASTER_TEST) {
+        seededRaw = window.SEED_MASTER_TEST;
+      }
+      if (seededRaw) {
+        const normalized = normalizeTestPayload(seededRaw, "NEET Master Mock Test");
+        normalized.isBuiltIn = true;
+        await window.CBTDB.saveTest(normalized);
+        tests = await window.CBTDB.getAllTests();
+      }
+    }
+
+    state.tests = tests.sort((a, b) => {
+      if (a.isBuiltIn && !b.isBuiltIn) return -1;
+      if (!a.isBuiltIn && b.isBuiltIn) return 1;
+      return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+    });
+
+    const attempts = await window.CBTDB.getAllAttempts();
+    state.attempts = attempts.sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+
+    state.mistakes = await window.CBTDB.getAllMistakes();
+    updateDBStatusBadge();
+  }
+
+  function updateDBStatusBadge() {
+    const dot = $("db-dot");
+    const label = $("db-status-label");
+    if (!state.dbStatus || !label || !dot) return;
+    if (state.dbStatus.mode === "indexeddb") {
+      dot.classList.remove("warn");
+      const usage = state.dbStatus.estimate ? ` · ${state.dbStatus.estimate.usageMB} MB` : "";
+      label.textContent = `IndexedDB Ready${usage}`;
+    } else {
+      dot.classList.add("warn");
+      label.textContent = "Memory Fallback Active";
+    }
+  }
+
+  /* -------------------- Dashboard Rendering -------------------- */
+  function renderDashboard() {
+    const activeMistakes = state.mistakes.filter((m) => m.lastStatus === "wrong" || m.lastStatus === "unattempted");
+    $("stat-tests-count").textContent = String(state.tests.length);
+    $("stat-attempts-count").textContent = String(state.attempts.length);
+    const bestAcc = state.attempts.length
+      ? Math.max(...state.attempts.map((a) => Math.round(a.accuracyPct || 0))) + "%"
+      : "—";
+    $("stat-best-acc").textContent = bestAcc;
+    $("stat-mistakes-count").textContent = String(activeMistakes.length);
+
+    $("tab-count-tests").textContent = String(state.tests.length);
+    $("tab-count-history").textContent = String(state.attempts.length);
+    $("tab-count-mistakes").textContent = String(activeMistakes.length);
+
+    renderTestsGrid();
+    renderHistoryTab();
+    renderMistakeVaultTab();
+  }
+
+  function renderTestsGrid() {
+    const grid = $("tests-grid");
+    if (!state.tests.length) {
+      grid.innerHTML = `<div class="empty-state"><h3>No tests loaded</h3><p>Click "+ Import New Test JSON" to add your first chapter or full mock test.</p></div>`;
+      return;
+    }
+
+    const attemptsByTest = new Map();
+    for (const a of state.attempts) {
+      const arr = attemptsByTest.get(a.testId) || [];
+      arr.push(a);
+      attemptsByTest.set(a.testId, arr);
+    }
+
+    grid.innerHTML = state.tests
+      .map((t) => {
+        const list = attemptsByTest.get(t.id) || [];
+        const best = list.length ? Math.max(...list.map((a) => a.score)) : null;
+        const maxScore = t.questions.length * (t.marksCorrect || 4);
+        const subjects = Array.from(new Set(t.questions.map((q) => q.subject))).slice(0, 4);
+        const badgeCls = t.isBuiltIn ? "badge-builtin" : "badge-imported";
+        const badgeTxt = t.isBuiltIn ? "Built-in" : "Imported";
+
+        return `
+        <article class="test-card">
+          <div class="test-card-top">
+            <div>
+              <h3>${esc(t.title)}</h3>
+              <p class="test-subtitle">${esc(t.subtitle || `${t.questions.length} NEET MCQs`)}</p>
+            </div>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="subject-pills">
+            ${subjects.map((s) => `<span class="badge badge-neutral">${esc(s)}</span>`).join("")}
+            <span class="badge badge-neutral">${esc(t.durationMinutes)} min</span>
+          </div>
+          <div class="test-metrics">
+            <div class="tm-item">
+              <span class="tm-label">Questions</span>
+              <span class="tm-val">${t.questions.length}</span>
+            </div>
+            <div class="tm-item">
+              <span class="tm-label">Best Score</span>
+              <span class="tm-val">${best !== null ? `${best}/${maxScore}` : "—"}</span>
+            </div>
+            <div class="tm-item">
+              <span class="tm-label">Attempts</span>
+              <span class="tm-val">${list.length}</span>
+            </div>
+          </div>
+          <div class="test-card-actions">
+            <button type="button" class="btn btn-primary" data-start-test="${esc(t.id)}" style="flex:1;">Start Test</button>
+            ${
+              !t.isBuiltIn
+                ? `<button type="button" class="btn btn-ghost btn-sm" data-delete-test="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">Delete</button>`
+                : ""
+            }
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-start-test]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const test = state.tests.find((x) => x.id === btn.dataset.startTest);
+        if (test) startExam(test, false);
+      });
+    });
+
+    grid.querySelectorAll("[data-delete-test]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.deleteTest;
+        const test = state.tests.find((x) => x.id === id);
+        if (!test) return;
+        askConfirm("Delete Test?", `Remove "${test.title}" from My Tests? Past saved reports remain safe in History.`, async () => {
+          await window.CBTDB.deleteTest(id);
+          await loadAllData();
+          renderDashboard();
+          showToast("Test deleted from My Tests.");
+        });
+      });
+    });
+  }
+
+  function renderHistoryTab() {
+    const container = $("history-container");
+    const q = state.historyQuery.trim().toLowerCase();
+    const filtered = q
+      ? state.attempts.filter(
+          (a) =>
+            String(a.testTitle || "").toLowerCase().includes(q) ||
+            (a.chapterBreakdown || []).some((c) => String(c.chapter || "").toLowerCase().includes(q))
+        )
+      : state.attempts;
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state">
+        <h3>${state.attempts.length ? "No matching reports found" : "No saved attempts yet"}</h3>
+        <p>${
+          state.attempts.length
+            ? "Try clearing your search filter."
+            : "Complete and submit any test from My Tests. Your full report card, charts, and solutions will stay saved here permanently."
+        }</p>
+      </div>`;
+      return;
+    }
+
+    const rowsHtml = filtered
+      .map((a) => {
+        const acc = Math.round(a.accuracyPct || 0);
+        const accCls = acc >= 75 ? "badge-ok" : acc >= 45 ? "badge-warn" : "badge-err";
+        return `
+        <tr class="clickable-row" data-open-attempt="${esc(a.attemptId)}">
+          <th scope="row">${esc(a.testTitle)}<div style="font-size:0.76rem;font-weight:500;color:var(--ink-muted);">${esc(formatDateTime(a.submittedAt))}</div></th>
+          <td data-label="Score" class="num"><strong>${a.score} / ${a.maxScore}</strong></td>
+          <td data-label="Accuracy" class="num"><span class="badge ${accCls}">${acc}%</span></td>
+          <td data-label="Wrong" class="num"><span style="color:var(--err);font-weight:800;">${a.wrongCount}</span></td>
+          <td data-label="Time Used" class="num">${esc(fmtDur(a.timeUsedSec))}</td>
+          <td data-label="Action">
+            <div class="row-actions">
+              <button type="button" class="btn btn-soft btn-sm" data-view-report="${esc(a.attemptId)}">View Report</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete-attempt="${esc(a.attemptId)}" aria-label="Delete attempt ${esc(a.testTitle)}">Delete</button>
+            </div>
+          </td>
+        </tr>`;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="table-card">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Past test reports table">
+          <table class="data-table responsive-stack">
+            <thead>
+              <tr>
+                <th scope="col">Test / Chapter &amp; Date</th>
+                <th scope="col" class="num">Score / Max</th>
+                <th scope="col" class="num">Accuracy</th>
+                <th scope="col" class="num">Wrong</th>
+                <th scope="col" class="num">Time</th>
+                <th scope="col" style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+
+    container.querySelectorAll("[data-open-attempt]").forEach((row) => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        openSavedAttempt(row.dataset.openAttempt);
+      });
+    });
+
+    container.querySelectorAll("[data-view-report]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSavedAttempt(btn.dataset.viewReport);
+      });
+    });
+
+    container.querySelectorAll("[data-delete-attempt]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.deleteAttempt;
+        askConfirm("Delete Attempt Report?", "This permanently removes the selected past report from IndexedDB.", async () => {
+          await window.CBTDB.deleteAttempt(id);
+          await loadAllData();
+          renderDashboard();
+          showToast("Attempt deleted.");
+        });
+      });
+    });
+  }
+
+  function getFilteredMistakes() {
+    return state.mistakes
+      .filter((m) => {
+        if (state.vaultStatus === "ACTIVE") {
+          return m.lastStatus === "wrong" || m.lastStatus === "unattempted";
+        }
+        return m.lastStatus === state.vaultStatus;
+      })
+      .filter((m) => state.vaultChapter === "ALL" || m.chapter === state.vaultChapter)
+      .sort((a, b) => String(b.lastSeenAt || "").localeCompare(String(a.lastSeenAt || "")));
+  }
+
+  function renderMistakeVaultTab() {
+    const chSelect = $("vault-chapter-filter");
+    const allActiveChapters = Array.from(
+      new Set(
+        state.mistakes
+          .filter((m) => m.lastStatus === "wrong" || m.lastStatus === "unattempted")
+          .map((m) => m.chapter)
+      )
+    ).sort();
+
+    if (!allActiveChapters.includes(state.vaultChapter)) {
+      state.vaultChapter = "ALL";
+    }
+
+    chSelect.innerHTML =
+      `<option value="ALL">All Chapters</option>` +
+      allActiveChapters.map((ch) => `<option value="${esc(ch)}" ${ch === state.vaultChapter ? "selected" : ""}>${esc(ch)}</option>`).join("");
+
+    const filtered = getFilteredMistakes();
+    const practiceBtn = $("btn-practice-mistakes");
+    practiceBtn.disabled = filtered.length === 0;
+
+    const container = $("mistakes-container");
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state">
+        <h3>Mistake Vault is clear!</h3>
+        <p>Every Wrong and Unattempted question from your submitted tests automatically collects here for targeted re-practice.</p>
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="mistakes-list">${filtered
+      .map((m) => {
+        const q = m.question;
+        const statusBadge =
+          m.lastStatus === "wrong"
+            ? `<span class="badge badge-err">Wrong (${m.wrongCount || 1}×)</span>`
+            : `<span class="badge badge-warn">Unattempted</span>`;
+        const imgSrc = safeImgSrc(q.diagram);
+        const rightText = `${OPTION_LETTERS[q.correctIndex]}. ${(q.options_en || [])[q.correctIndex] || ""}`;
+
+        return `
+        <article class="mistake-card">
+          <div class="mistake-head">
+            <div class="mistake-meta">
+              ${statusBadge}
+              <span class="badge badge-builtin">${esc(m.subject)}</span>
+              <span class="badge badge-neutral">${esc(m.chapter)}</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-resolve-mistake="${esc(m.vaultKey)}">Mark Mastered</button>
+          </div>
+          <p class="mistake-stem">${esc(q.question_en)}</p>
+          ${
+            imgSrc
+              ? `<figure class="q-diagram-fig" style="margin:4px 0;"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}"></figure>`
+              : ""
+          }
+          <details class="mistake-sol">
+            <summary>Show Correct Answer &amp; Bilingual Solution</summary>
+            <div class="mistake-sol-body">
+              <p><strong>Correct Answer:</strong> ${esc(rightText)}</p>
+              <p>${esc(q.solution_en || "No explanation available.")}</p>
+              ${q.solution_hi && q.solution_hi !== q.solution_en ? `<p lang="hi">${esc(q.solution_hi)}</p>` : ""}
+            </div>
+          </details>
+        </article>`;
+      })
+      .join("")}</div>`;
+
+    container.querySelectorAll("[data-resolve-mistake]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const key = btn.dataset.resolveMistake;
+        const item = state.mistakes.find((m) => m.vaultKey === key);
+        if (!item) return;
+        item.lastStatus = "mastered";
+        item.resolvedAt = new Date().toISOString();
+        await window.CBTDB.saveMistake(item);
+        await loadAllData();
+        renderDashboard();
+        showToast("Marked as mastered and cleared from active vault.", "success");
+      });
+    });
+  }
+
+  /* -------------------- CBT Exam Engine -------------------- */
+  function startExam(test, isMistakePractice) {
+    if (!test || !test.questions || !test.questions.length) {
+      showToast("This test has no questions.", "error");
+      return;
+    }
+
+    const totalSec = Math.max(60, Math.round((test.durationMinutes || test.questions.length) * 60));
+    const statuses = {};
+    const timeSpentByQ = {};
+    test.questions.forEach((q, idx) => {
+      statuses[q.id] = idx === 0 ? "not_answered" : "not_visited";
+      timeSpentByQ[q.id] = 0;
+    });
+
+    state.exam = {
+      test,
+      isMistakePractice: Boolean(isMistakePractice),
+      currentIndex: 0,
+      responses: {},
+      statuses,
+      timeSpentByQ,
+      totalDurationSec: totalSec,
+      remainingSec: totalSec,
+      paused: false,
+      startedAt: new Date().toISOString(),
+      activeQStartedAt: Date.now(),
+    };
+
+    $("exam-title").textContent = test.title;
+    $("exam-subtitle").textContent = `Marking: +${test.marksCorrect ?? 4} Correct · ${test.marksWrong ?? -1} Wrong · 0 Unattempted`;
+    $("exam-pause-btn").textContent = "Pause";
+
+    showView("exam");
+    renderExamQuestion();
+    renderPalette();
+    startExamTimer();
+  }
+
+  function flushActiveQuestionTime() {
+    if (!state.exam || state.exam.paused) return;
+    const now = Date.now();
+    const elapsed = (now - state.exam.activeQStartedAt) / 1000;
+    if (elapsed > 0 && elapsed < 3600) {
+      const q = state.exam.test.questions[state.exam.currentIndex];
+      if (q) {
+        state.exam.timeSpentByQ[q.id] = (state.exam.timeSpentByQ[q.id] || 0) + elapsed;
+      }
+    }
+    state.exam.activeQStartedAt = now;
+  }
+
+  function startExamTimer() {
+    stopExamTimer();
+    updateTimerDisplay();
+    state.timerHandle = setInterval(() => {
+      if (!state.exam || state.exam.paused) return;
+      flushActiveQuestionTime();
+      state.exam.remainingSec = Math.max(0, state.exam.remainingSec - 1);
+      updateTimerDisplay();
+      if (state.exam.remainingSec <= 0) {
+        stopExamTimer();
+        showToast("Time is up! Submitting test automatically.", "error");
+        finalizeAndSubmitExam();
+      }
+    }, 1000);
+  }
+
+  function stopExamTimer() {
+    if (state.timerHandle) {
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
+    }
+  }
+
+  function updateTimerDisplay() {
+    if (!state.exam) return;
+    const timerEl = $("exam-timer");
+    timerEl.textContent = formatClock(state.exam.remainingSec);
+    timerEl.classList.toggle("low", state.exam.remainingSec <= 60);
+
+    const q = state.exam.test.questions[state.exam.currentIndex];
+    if (q) {
+      $("q-timer-tag").textContent = `${Math.round(state.exam.timeSpentByQ[q.id] || 0)}s on this Q`;
+    }
+  }
+
+  function applyLanguageButtons() {
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lang === state.language));
+    });
+  }
+
+  function renderExamQuestion() {
+    const ex = state.exam;
+    if (!ex) return;
+    const q = ex.test.questions[ex.currentIndex];
+    const total = ex.test.questions.length;
+
+    $("q-index-label").textContent = `Question ${ex.currentIndex + 1} of ${total}`;
+    $("q-subject-badge").textContent = q.subject || "General";
+    $("q-chapter-badge").textContent = q.chapter || "Mixed";
+    $("q-timer-tag").textContent = `${Math.round(ex.timeSpentByQ[q.id] || 0)}s on this Q`;
+
+    const showEn = state.language === "en" || state.language === "both" || !q.question_hi;
+    const showHi = (state.language === "hi" || state.language === "both") && Boolean(q.question_hi);
+
+    $("q-stem-en").textContent = q.question_en;
+    $("q-stem-en").hidden = !showEn;
+    $("q-stem-hi").textContent = q.question_hi || "";
+    $("q-stem-hi").hidden = !showHi;
+
+    const diagWrap = $("q-diagram-wrap");
+    const diagImg = $("q-diagram-img");
+    const validSrc = safeImgSrc(q.diagram);
+    if (validSrc) {
+      diagImg.src = validSrc;
+      diagImg.alt = q.diagramAlt || "Question diagram";
+      diagWrap.hidden = false;
+    } else {
+      diagImg.removeAttribute("src");
+      diagWrap.hidden = true;
+    }
+
+    const chosen = ex.responses[q.id];
+    const group = $("q-options-group");
+    const optsHtml = (q.options_en || [])
+      .map((optEn, oi) => {
+        const optHi = (q.options_hi || [])[oi];
+        const checked = chosen === oi ? "checked" : "";
+        const hiLine =
+          showHi && optHi && optHi !== optEn ? `<span class="opt-hi" lang="hi">${esc(optHi)}</span>` : "";
+        const enLine = showEn || !optHi ? `<span>${esc(optEn)}</span>` : "";
+        return `
+        <label class="option-label">
+          <input type="radio" name="active-q-option" value="${oi}" ${checked}>
+          <span class="opt-key">${OPTION_LETTERS[oi]}</span>
+          <span class="opt-content">${enLine}${hiLine}</span>
+        </label>`;
+      })
+      .join("");
+
+    group.innerHTML = `<legend class="visually-hidden">Select one answer option</legend>${optsHtml}`;
+    group.querySelectorAll('input[type="radio"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const val = Number(radio.value);
+        ex.responses[q.id] = val;
+        const currSt = ex.statuses[q.id];
+        ex.statuses[q.id] = currSt === "review" || currSt === "answered_review" ? "answered_review" : "answered";
+        renderPalette();
+      });
+    });
+
+    $("btn-prev-q").disabled = ex.currentIndex === 0;
+    $("btn-save-next").textContent = ex.currentIndex === total - 1 ? "Save & Review" : "Save & Next →";
+    applyLanguageButtons();
+  }
+
+  function renderPalette() {
+    const ex = state.exam;
+    if (!ex) return;
+    const html = ex.test.questions
+      .map((q, idx) => {
+        const st = ex.statuses[q.id] || "not_visited";
+        const cur = idx === ex.currentIndex ? "current" : "";
+        const stText = st.replace("_", " ");
+        return `<button type="button" class="pal-btn st-${st} ${cur}" data-jump-q="${idx}" aria-label="Question ${idx + 1}, ${stText}">${idx + 1}</button>`;
+      })
+      .join("");
+
+    for (const id of ["desktop-palette-grid", "mobile-palette-grid"]) {
+      const el = $(id);
+      if (!el) continue;
+      el.innerHTML = html;
+      el.querySelectorAll("[data-jump-q]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          jumpToQuestion(Number(btn.dataset.jumpQ));
+          const dlg = $("dlg-palette");
+          if (dlg.open) dlg.close();
+        });
+      });
+    }
+  }
+
+  function jumpToQuestion(nextIdx) {
+    const ex = state.exam;
+    if (!ex || nextIdx < 0 || nextIdx >= ex.test.questions.length) return;
+    flushActiveQuestionTime();
+    ex.currentIndex = nextIdx;
+    const nextQ = ex.test.questions[nextIdx];
+    if (ex.statuses[nextQ.id] === "not_visited") {
+      ex.statuses[nextQ.id] = "not_answered";
+    }
+    renderExamQuestion();
+    renderPalette();
+  }
+
+  function openSubmitDialog() {
+    const ex = state.exam;
+    if (!ex) return;
+    flushActiveQuestionTime();
+    let answered = 0;
+    let marked = 0;
+    let skipped = 0;
+    for (const q of ex.test.questions) {
+      const hasAns = ex.responses[q.id] !== undefined && ex.responses[q.id] !== -1;
+      const st = ex.statuses[q.id];
+      if (hasAns) answered++;
+      else skipped++;
+      if (st === "review" || st === "answered_review") marked++;
+    }
+    const timeUsed = Math.max(1, ex.totalDurationSec - ex.remainingSec);
+    $("dlg-submit-stats").innerHTML = `
+      <div class="dialog-stat"><div class="n" style="color:var(--ok);">${answered}</div><div class="l">Answered</div></div>
+      <div class="dialog-stat"><div class="n" style="color:var(--err);">${skipped}</div><div class="l">Unattempted</div></div>
+      <div class="dialog-stat"><div class="n" style="color:var(--review);">${marked}</div><div class="l">Marked for Review</div></div>
+      <div class="dialog-stat"><div class="n">${esc(fmtDur(timeUsed))}</div><div class="l">Time Elapsed</div></div>`;
+    $("dlg-submit").showModal();
+  }
+
+  async function finalizeAndSubmitExam() {
+    const ex = state.exam;
+    if (!ex) return;
+    stopExamTimer();
+    flushActiveQuestionTime();
+
+    const test = ex.test;
+    const marksCorrect = Number(test.marksCorrect ?? 4);
+    const marksWrong = Number(test.marksWrong ?? -1);
+    const total = test.questions.length;
+    const timeUsedSec = Math.max(1, Math.round(ex.totalDurationSec - ex.remainingSec));
+    const timeBenchmarkSec = Math.min(60, Math.max(25, Math.round(ex.totalDurationSec / Math.max(1, total))));
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unattemptedCount = 0;
+
+    const chapterMap = new Map();
+    const quadrantData = [];
+    const vaultUpdates = [];
+    const nowIso = new Date().toISOString();
+
+    const roundedTimes = {};
+    test.questions.forEach((q, idx) => {
+      const chosen = ex.responses[q.id];
+      const hasChosen = chosen !== undefined && chosen !== null && chosen !== -1;
+      const tSec = Math.max(0, Math.round(ex.timeSpentByQ[q.id] || 0));
+      roundedTimes[q.id] = tSec;
+
+      let status = "unattempted";
+      if (hasChosen) {
+        if (chosen === q.correctIndex) {
+          status = "correct";
+          correctCount++;
+        } else {
+          status = "wrong";
+          wrongCount++;
+        }
+      } else {
+        unattemptedCount++;
+      }
+
+      const fast = tSec <= timeBenchmarkSec;
+      const quadrantLabel =
+        status === "correct"
+          ? fast
+            ? "Fast & Right"
+            : "Slow & Right"
+          : status === "wrong"
+          ? fast
+            ? "Fast & Wrong (Silly)"
+            : "Slow & Wrong (Gap)"
+          : fast
+          ? "Fast & Skipped"
+          : "Slow & Skipped";
+
+      quadrantData.push({
+        qNumber: idx + 1,
+        questionId: q.id,
+        subject: q.subject,
+        chapter: q.chapter,
+        status,
+        timeSpentSec: tSec,
+        fast,
+        quadrantLabel,
+      });
+
+      const chKey = `${q.subject}__${q.chapter}`;
+      if (!chapterMap.has(chKey)) {
+        chapterMap.set(chKey, {
+          subject: q.subject,
+          chapter: q.chapter,
+          total: 0,
+          correct: 0,
+          wrong: 0,
+          unattempted: 0,
+          totalTimeSec: 0,
+        });
+      }
+      const bucket = chapterMap.get(chKey);
+      bucket.total++;
+      bucket.totalTimeSec += tSec;
+      if (status === "correct") bucket.correct++;
+      else if (status === "wrong") bucket.wrong++;
+      else bucket.unattempted++;
+
+      const vaultKey = q.vaultKeyOrigin || `${test.id}::${q.id}`;
+      if (status === "wrong" || status === "unattempted") {
+        const existing = state.mistakes.find((m) => m.vaultKey === vaultKey);
+        vaultUpdates.push({
+          vaultKey,
+          sourceTestId: existing ? existing.sourceTestId : test.id,
+          sourceTestTitle: existing ? existing.sourceTestTitle : test.title,
+          subject: q.subject,
+          chapter: q.chapter,
+          lastStatus: status,
+          lastUserAnswer: hasChosen ? chosen : null,
+          wrongCount: (existing ? existing.wrongCount || 0 : 0) + (status === "wrong" ? 1 : 0),
+          skipCount: (existing ? existing.skipCount || 0 : 0) + (status === "unattempted" ? 1 : 0),
+          lastSeenAt: nowIso,
+          question: JSON.parse(JSON.stringify(q)),
+        });
+      } else if (ex.isMistakePractice && status === "correct") {
+        const existing = state.mistakes.find((m) => m.vaultKey === vaultKey);
+        if (existing) {
+          vaultUpdates.push({
+            ...existing,
+            lastStatus: "mastered",
+            resolvedAt: nowIso,
+            lastSeenAt: nowIso,
+          });
+        }
+      }
+    });
+
+    const attempted = correctCount + wrongCount;
+    const score = correctCount * marksCorrect + wrongCount * marksWrong;
+    const maxScore = total * marksCorrect;
+    const accuracyPct = attempted > 0 ? (correctCount / attempted) * 100 : 0;
+    const attemptRatePct = total > 0 ? (attempted / total) * 100 : 0;
+
+    const chapterBreakdown = Array.from(chapterMap.values())
+      .map((c) => {
+        const chAttempted = c.correct + c.wrong;
+        return {
+          subject: c.subject,
+          chapter: c.chapter,
+          total: c.total,
+          correct: c.correct,
+          wrong: c.wrong,
+          unattempted: c.unattempted,
+          accuracyPct: chAttempted > 0 ? (c.correct / chAttempted) * 100 : 0,
+          avgTimeSec: c.total > 0 ? Math.round(c.totalTimeSec / c.total) : 0,
+        };
+      })
+      .sort((a, b) => a.accuracyPct - b.accuracyPct);
+
+    const attempt = {
+      attemptId: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      testId: test.id,
+      testTitle: test.title,
+      submittedAt: nowIso,
+      score,
+      maxScore,
+      marksCorrect,
+      marksWrong,
+      totalQuestions: total,
+      correctCount,
+      wrongCount,
+      unattemptedCount,
+      accuracyPct: Number(accuracyPct.toFixed(1)),
+      attemptRatePct: Number(attemptRatePct.toFixed(1)),
+      timeUsedSec,
+      totalDurationSec: ex.totalDurationSec,
+      timeBenchmarkSec,
+      responses: { ...ex.responses },
+      timeSpentByQ: roundedTimes,
+      quadrantData,
+      chapterBreakdown,
+      questionSnapshot: JSON.parse(JSON.stringify(test.questions)),
+    };
+
+    await window.CBTDB.saveAttempt(attempt);
+    if (vaultUpdates.length) {
+      await window.CBTDB.saveMistakes(vaultUpdates);
+    }
+
+    await loadAllData();
+    state.exam = null;
+    state.report = attempt;
+    state.reportFilter = "all";
+    state.reportChapter = "ALL";
+    showView("report");
+    showToast("Attempt saved permanently to IndexedDB!", "success");
+  }
+
+  /* -------------------- Report Card Rendering -------------------- */
+  async function openSavedAttempt(attemptId) {
+    const attempt = await window.CBTDB.getAttempt(attemptId);
+    if (!attempt) {
+      showToast("Could not load that saved attempt.", "error");
+      return;
+    }
+    state.report = attempt;
+    state.reportFilter = "all";
+    state.reportChapter = "ALL";
+    showView("report");
+  }
+
+  function renderReportView() {
+    const r = state.report;
+    if (!r) return;
+
+    $("report-title").textContent = r.testTitle;
+    $("report-meta").textContent = `Submitted ${formatDateTime(r.submittedAt)} · ${r.totalQuestions} Questions · Saved in IndexedDB`;
+    $("report-score-big").textContent = `${r.score} / ${r.maxScore}`;
+
+    $("report-kpis").innerHTML = `
+      <div class="kpi-box"><div class="kpi-val pos">${Math.round(r.accuracyPct)}%</div><div class="kpi-lbl">Accuracy</div></div>
+      <div class="kpi-box"><div class="kpi-val brand">${Math.round(r.attemptRatePct)}%</div><div class="kpi-lbl">Attempt Rate</div></div>
+      <div class="kpi-box"><div class="kpi-val pos">${r.correctCount}</div><div class="kpi-lbl">Correct (+${r.marksCorrect ?? 4})</div></div>
+      <div class="kpi-box"><div class="kpi-val neg">${r.wrongCount}</div><div class="kpi-lbl">Wrong (${r.marksWrong ?? -1})</div></div>
+      <div class="kpi-box"><div class="kpi-val">${r.unattemptedCount}</div><div class="kpi-lbl">Unattempted</div></div>
+      <div class="kpi-box"><div class="kpi-val">${esc(fmtDur(r.timeUsedSec))}</div><div class="kpi-lbl">Time Used</div></div>`;
+
+    $("chart-donut-wrap").innerHTML = window.CBTCharts.renderAccuracyDonutSVG(
+      r.correctCount,
+      r.wrongCount,
+      r.unattemptedCount,
+      r.accuracyPct
+    );
+    $("chart-donut-legend").innerHTML = `
+      <span><i class="dot-sw" style="background:#0f766e;"></i>Correct (${r.correctCount})</span>
+      <span><i class="dot-sw" style="background:#b91c1c;"></i>Wrong (${r.wrongCount})</span>
+      <span><i class="dot-sw" style="background:#cbd5e1;"></i>Skipped (${r.unattemptedCount})</span>`;
+
+    $("chart-quadrant-wrap").innerHTML = window.CBTCharts.renderQuadrantScatterSVG(
+      r.quadrantData || [],
+      r.timeBenchmarkSec || 60
+    );
+
+    $("chart-bars-wrap").innerHTML = window.CBTCharts.renderChapterBarsSVG(r.chapterBreakdown || []);
+
+    $("report-topic-tbody").innerHTML = (r.chapterBreakdown || [])
+      .map((row) => {
+        const acc = Math.round(row.accuracyPct || 0);
+        const cls = acc >= 75 ? "badge-ok" : acc >= 45 ? "badge-warn" : "badge-err";
+        return `
+        <tr>
+          <th scope="row">${esc(row.chapter)}<div style="font-size:0.76rem;font-weight:500;color:var(--ink-muted);">${esc(row.subject)}</div></th>
+          <td data-label="Total" class="num">${row.total}</td>
+          <td data-label="Correct" class="num" style="color:var(--ok);font-weight:700;">${row.correct}</td>
+          <td data-label="Wrong" class="num" style="color:var(--err);font-weight:700;">${row.wrong}</td>
+          <td data-label="Skipped" class="num">${row.unattempted}</td>
+          <td data-label="Accuracy" class="num"><span class="badge ${cls}">${acc}%</span></td>
+          <td data-label="Avg Time" class="num">${row.avgTimeSec}s</td>
+        </tr>`;
+      })
+      .join("");
+
+    const chSel = $("report-chapter-filter");
+    const chapters = Array.from(new Set((r.questionSnapshot || []).map((q) => q.chapter))).sort();
+    chSel.innerHTML =
+      `<option value="ALL">All Chapters</option>` +
+      chapters.map((ch) => `<option value="${esc(ch)}" ${ch === state.reportChapter ? "selected" : ""}>${esc(ch)}</option>`).join("");
+
+    document.querySelectorAll(".filter-chips .chip-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.filter === state.reportFilter));
+    });
+
+    renderReportSolutions();
+  }
+
+  function renderReportSolutions() {
+    const r = state.report;
+    if (!r) return;
+    const questions = r.questionSnapshot || [];
+    const responses = r.responses || {};
+    const times = r.timeSpentByQ || {};
+    const qMap = new Map((r.quadrantData || []).map((d) => [d.questionId, d]));
+
+    const items = questions
+      .map((q, idx) => {
+        const chosen = responses[q.id];
+        const hasChosen = chosen !== undefined && chosen !== null && chosen !== -1;
+        const status = !hasChosen ? "unattempted" : chosen === q.correctIndex ? "correct" : "wrong";
+        return { q, idx, chosen, hasChosen, status };
+      })
+      .filter((it) => {
+        if (state.reportChapter !== "ALL" && it.q.chapter !== state.reportChapter) return false;
+        if (state.reportFilter === "wrong_skip") return it.status === "wrong" || it.status === "unattempted";
+        if (state.reportFilter === "all") return true;
+        return it.status === state.reportFilter;
+      });
+
+    const listEl = $("report-solutions-list");
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty-state"><h3>No questions match this filter</h3><p>Switch filter chips above to inspect all questions.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = items
+      .map(({ q, idx, chosen, hasChosen, status }) => {
+        const quad = qMap.get(q.id) || {};
+        const badgeCls = status === "correct" ? "badge-ok" : status === "wrong" ? "badge-err" : "badge-warn";
+        const badgeText = status === "correct" ? "CORRECT" : status === "wrong" ? "WRONG" : "UNATTEMPTED";
+        const markStr =
+          status === "correct" ? `+${r.marksCorrect ?? 4}` : status === "wrong" ? `${r.marksWrong ?? -1}` : "0";
+        const imgSrc = safeImgSrc(q.diagram);
+
+        const optsHtml = (q.options_en || [])
+          .map((optEn, oi) => {
+            const optHi = (q.options_hi || [])[oi];
+            const isRight = oi === q.correctIndex;
+            const isUserWrong = hasChosen && oi === chosen && !isRight;
+            const cls = isRight ? "is-correct" : isUserWrong ? "is-user-wrong" : "";
+            const tag = isRight
+              ? `<span class="sol-opt-tag right">Correct</span>`
+              : isUserWrong
+              ? `<span class="sol-opt-tag wrong">Your Answer</span>`
+              : "";
+            return `<li class="${cls}">
+              <span class="opt-key">${OPTION_LETTERS[oi]}</span>
+              <div style="flex:1;">
+                <div>${esc(optEn)}</div>
+                ${optHi && optHi !== optEn ? `<div class="opt-hi" lang="hi">${esc(optHi)}</div>` : ""}
+              </div>
+              ${tag}
+            </li>`;
+          })
+          .join("");
+
+        return `
+        <article class="sol-card">
+          <div class="sol-head">
+            <div class="mistake-meta">
+              <span class="q-index-label">Q${idx + 1}</span>
+              <span class="badge ${badgeCls}">${badgeText}</span>
+              <span class="badge badge-neutral">${esc(q.subject)}</span>
+              <span class="badge badge-neutral">${esc(q.chapter)}</span>
+            </div>
+            <div class="mistake-meta">
+              <span class="badge badge-neutral tabular">Marks: ${esc(markStr)}</span>
+              <span class="badge badge-neutral tabular">${Math.round(times[q.id] || 0)}s</span>
+              ${quad.quadrantLabel ? `<span class="badge badge-builtin">${esc(quad.quadrantLabel)}</span>` : ""}
+            </div>
+          </div>
+          <div class="q-stem-block" style="margin-bottom:0;">
+            <p class="q-stem-en">${esc(q.question_en)}</p>
+            ${q.question_hi && q.question_hi !== q.question_en ? `<p class="q-stem-hi" lang="hi">${esc(q.question_hi)}</p>` : ""}
+          </div>
+          ${
+            imgSrc
+              ? `<figure class="q-diagram-fig" style="margin:0;"><img src="${imgSrc}" alt="${esc(q.diagramAlt || "Question diagram")}"></figure>`
+              : ""
+          }
+          <ul class="sol-opts">${optsHtml}</ul>
+          <div class="sol-box">
+            <h3>Bilingual Solution</h3>
+            <p>${esc(q.solution_en || "No explanation provided.")}</p>
+            ${q.solution_hi && q.solution_hi !== q.solution_en ? `<p lang="hi">${esc(q.solution_hi)}</p>` : ""}
+            ${q.ncertRef ? `<p class="sol-ref">NCERT Reference: ${esc(q.ncertRef)}</p>` : ""}
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
+  /* -------------------- Import & Backup Flows -------------------- */
+  async function handleImportJSONText(rawText, fallbackTitle) {
+    const errEl = $("import-error");
+    errEl.hidden = true;
+    try {
+      const parsed = JSON.parse(rawText);
+      const testObj = normalizeTestPayload(parsed, fallbackTitle);
+      testObj.isBuiltIn = false;
+      await window.CBTDB.saveTest(testObj);
+      await loadAllData();
+      selectTab("tests");
+      renderDashboard();
+      $("dlg-import").close();
+      $("import-json-text").value = "";
+      showToast(`Imported "${testObj.title}" (${testObj.questions.length} Qs) into IndexedDB!`, "success");
+    } catch (err) {
+      errEl.textContent = `Import failed: ${err.message || "Invalid JSON format"}`;
+      errEl.hidden = false;
+    }
+  }
+
+  async function handleExportBackup() {
+    try {
+      const backup = await window.CBTDB.exportAllData();
+      const filename = window.CBTExport.downloadBackupJSON(backup);
+      showToast(`Backup saved: ${filename}`, "success");
+    } catch (err) {
+      showToast(`Backup failed: ${err.message}`, "error");
+    }
+  }
+
+  async function handleRestoreFile(file) {
+    const errEl = $("restore-error");
+    if (errEl) errEl.hidden = true;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await window.CBTDB.restoreAllData(parsed, "merge");
+      await loadAllData();
+      renderDashboard();
+      if ($("dlg-backup").open) $("dlg-backup").close();
+      showToast(
+        `Restored ${res.testsRestored} tests, ${res.attemptsRestored} reports, ${res.mistakesRestored} vault items.`,
+        "success"
+      );
+    } catch (err) {
+      const msg = `Restore failed: ${err.message || "Invalid backup JSON"}`;
+      if (errEl && $("dlg-backup").open) {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+      } else {
+        showToast(msg, "error");
+      }
+    }
+  }
+
+  async function openBackupModal() {
+    const st = await window.CBTDB.getStatus();
+    const estTxt = st.estimate ? ` · Storage used: ${st.estimate.usageMB} MB` : "";
+    $("backup-storage-summary").innerHTML = `
+      <div class="l">Current IndexedDB Snapshot (${esc(st.dbName)})</div>
+      <div style="font-size:0.9rem;font-weight:700;margin-top:4px;">
+        ${state.tests.length} Tests · ${state.attempts.length} Reports · ${state.mistakes.length} Vault Records${esc(estTxt)}
+      </div>`;
+    $("restore-error").hidden = true;
+    $("dlg-backup").showModal();
+  }
+
+  /* -------------------- Event Binding -------------------- */
+  function bindEvents() {
+    // Origin warning
+    if (window.CBTDB.isLocalRestrictedOrigin()) {
+      $("origin-banner").hidden = false;
+    }
+    $("dismiss-origin-banner").addEventListener("click", () => {
+      $("origin-banner").hidden = true;
+    });
+
+    // Header actions
+    $("brand-home-btn").addEventListener("click", () => {
+      if (state.view === "exam" && state.exam) {
+        askConfirm("Leave Active Test?", "Progress for this unsubmitted test will be discarded.", () => {
+          state.exam = null;
+          showView("dashboard");
+        });
+      } else {
+        showView("dashboard");
+      }
+    });
+    $("header-import-btn").addEventListener("click", () => {
+      $("import-error").hidden = true;
+      $("dlg-import").showModal();
+    });
+    $("header-backup-btn").addEventListener("click", openBackupModal);
+
+    // Dashboard utility buttons
+    $("btn-export-backup").addEventListener("click", handleExportBackup);
+    $("btn-restore-backup").addEventListener("click", () => $("quick-restore-input").click());
+    $("quick-restore-input").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleRestoreFile(f);
+      e.target.value = "";
+    });
+
+    // Dashboard Tabs + Keyboard Navigation
+    const tabBtns = [$("tab-tests"), $("tab-history"), $("tab-mistakes")];
+    const tabKeys = ["tests", "history", "mistakes"];
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => selectTab(tabKeys[idx]));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          selectTab(tabKeys[(idx + 1) % tabKeys.length], true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          selectTab(tabKeys[(idx - 1 + tabKeys.length) % tabKeys.length], true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          selectTab(tabKeys[0], true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          selectTab(tabKeys[tabKeys.length - 1], true);
+        }
+      });
+    });
+
+    // Tab 1 import
+    $("btn-import-test").addEventListener("click", () => {
+      $("import-error").hidden = true;
+      $("dlg-import").showModal();
+    });
+
+    // Import dialog controls
+    $("import-browse-btn").addEventListener("click", () => $("import-file-input").click());
+    $("import-file-input").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const text = await f.text();
+      await handleImportJSONText(text, f.name.replace(/\.json$/i, ""));
+      e.target.value = "";
+    });
+    $("import-paste-confirm").addEventListener("click", () => {
+      const text = $("import-json-text").value.trim();
+      if (!text) {
+        $("import-error").textContent = "Please paste JSON content or select a .json file.";
+        $("import-error").hidden = false;
+        return;
+      }
+      handleImportJSONText(text, "Imported NEET Test");
+    });
+
+    const dz = $("import-dropzone");
+    dz.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dz.classList.add("dragover");
+    });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) {
+        const text = await f.text();
+        await handleImportJSONText(text, f.name.replace(/\.json$/i, ""));
+      }
+    });
+
+    // Backup dialog controls
+    $("dlg-export-btn").addEventListener("click", handleExportBackup);
+    $("dlg-restore-merge-btn").addEventListener("click", () => $("restore-file-input").click());
+    $("restore-file-input").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleRestoreFile(f);
+      e.target.value = "";
+    });
+
+    // Tab 2 search
+    $("history-search").addEventListener("input", (e) => {
+      state.historyQuery = e.target.value;
+      renderHistoryTab();
+    });
+
+    // Tab 3 filters & Practice Mistakes
+    $("vault-chapter-filter").addEventListener("change", (e) => {
+      state.vaultChapter = e.target.value;
+      renderMistakeVaultTab();
+    });
+    $("vault-status-filter").addEventListener("change", (e) => {
+      state.vaultStatus = e.target.value;
+      renderMistakeVaultTab();
+    });
+    $("btn-practice-mistakes").addEventListener("click", () => {
+      const items = getFilteredMistakes();
+      if (!items.length) return;
+      const drillTest = {
+        id: `mistake_drill_${Date.now().toString(36)}`,
+        title: `Mistake Vault Drill (${state.vaultChapter === "ALL" ? "All Chapters" : state.vaultChapter})`,
+        subtitle: `${items.length} targeted mistakes from past attempts`,
+        durationMinutes: Math.max(5, Math.ceil(items.length * 1.2)),
+        marksCorrect: 4,
+        marksWrong: -1,
+        isBuiltIn: false,
+        questions: items.map((m) => ({
+          ...JSON.parse(JSON.stringify(m.question)),
+          vaultKeyOrigin: m.vaultKey,
+        })),
+      };
+      startExam(drillTest, true);
+    });
+
+    // Exam controls
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.language = btn.dataset.lang;
+        renderExamQuestion();
+      });
+    });
+
+    $("exam-pause-btn").addEventListener("click", () => {
+      if (!state.exam) return;
+      if (!state.exam.paused) {
+        flushActiveQuestionTime();
+        state.exam.paused = true;
+        $("exam-pause-btn").textContent = "Resume";
+        showToast("Timer paused.");
+      } else {
+        state.exam.paused = false;
+        state.exam.activeQStartedAt = Date.now();
+        $("exam-pause-btn").textContent = "Pause";
+        showToast("Timer resumed.");
+      }
+    });
+
+    $("mobile-palette-btn").addEventListener("click", () => {
+      renderPalette();
+      $("dlg-palette").showModal();
+    });
+    $("mobile-pal-submit").addEventListener("click", () => {
+      $("dlg-palette").close();
+      openSubmitDialog();
+    });
+    $("exam-exit-btn").addEventListener("click", () => {
+      askConfirm("Exit Active Test?", "Your current answers in this unsubmitted test will not be saved.", () => {
+        state.exam = null;
+        showView("dashboard");
+      });
+    });
+
+    $("btn-prev-q").addEventListener("click", () => {
+      if (state.exam && state.exam.currentIndex > 0) {
+        jumpToQuestion(state.exam.currentIndex - 1);
+      }
+    });
+    $("btn-clear-q").addEventListener("click", () => {
+      if (!state.exam) return;
+      const q = state.exam.test.questions[state.exam.currentIndex];
+      delete state.exam.responses[q.id];
+      state.exam.statuses[q.id] = "not_answered";
+      renderExamQuestion();
+      renderPalette();
+    });
+    $("btn-mark-review").addEventListener("click", () => {
+      if (!state.exam) return;
+      const q = state.exam.test.questions[state.exam.currentIndex];
+      const hasAns = state.exam.responses[q.id] !== undefined && state.exam.responses[q.id] !== -1;
+      state.exam.statuses[q.id] = hasAns ? "answered_review" : "review";
+      const next = (state.exam.currentIndex + 1) % state.exam.test.questions.length;
+      jumpToQuestion(next);
+    });
+    $("btn-save-next").addEventListener("click", () => {
+      if (!state.exam) return;
+      const q = state.exam.test.questions[state.exam.currentIndex];
+      const hasAns = state.exam.responses[q.id] !== undefined && state.exam.responses[q.id] !== -1;
+      if (hasAns) {
+        state.exam.statuses[q.id] =
+          state.exam.statuses[q.id] === "answered_review" ? "answered_review" : "answered";
+      } else {
+        state.exam.statuses[q.id] = "not_answered";
+      }
+      if (state.exam.currentIndex < state.exam.test.questions.length - 1) {
+        jumpToQuestion(state.exam.currentIndex + 1);
+      } else {
+        renderPalette();
+        openSubmitDialog();
+      }
+    });
+    $("btn-submit-exam").addEventListener("click", openSubmitDialog);
+    $("aside-submit-btn").addEventListener("click", openSubmitDialog);
+
+    // Report controls
+    $("report-back-btn").addEventListener("click", () => showView("dashboard"));
+    $("report-retake-btn").addEventListener("click", () => {
+      if (!state.report) return;
+      const liveTest = state.tests.find((t) => t.id === state.report.testId);
+      if (liveTest) {
+        startExam(liveTest, false);
+      } else {
+        startExam(
+          {
+            id: state.report.testId,
+            title: state.report.testTitle,
+            durationMinutes: Math.max(5, Math.round((state.report.totalDurationSec || 600) / 60)),
+            marksCorrect: state.report.marksCorrect ?? 4,
+            marksWrong: state.report.marksWrong ?? -1,
+            questions: state.report.questionSnapshot || [],
+          },
+          false
+        );
+      }
+    });
+
+    $("btn-download-html-report").addEventListener("click", () => {
+      if (!state.report) return;
+      const file = window.CBTExport.downloadReportCardHTML(state.report);
+      showToast(`Report downloaded: ${file}`, "success");
+    });
+
+    $("btn-share-report").addEventListener("click", async () => {
+      if (!state.report) return;
+      const res = await window.CBTExport.shareReportCardHTML(state.report);
+      if (res.shared) {
+        showToast("Report shared successfully!", "success");
+      } else if (res.fallbackDownload) {
+        showToast(`Web Share unavailable — downloaded ${res.filename} instead.`, "info");
+      }
+    });
+
+    $("btn-print-report").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.querySelectorAll(".filter-chips .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.reportFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-chips .chip-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        renderReportSolutions();
+      });
+    });
+
+    $("report-chapter-filter").addEventListener("change", (e) => {
+      state.reportChapter = e.target.value;
+      renderReportSolutions();
+    });
+  }
+
+  /* -------------------- Bootstrap -------------------- */
+  async function init() {
+    setupDialogFallbacks();
+    bindEvents();
+    await loadAllData();
+    renderDashboard();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+  </script>
+</body>
+</html>
